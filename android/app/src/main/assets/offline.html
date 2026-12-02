@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="estilo.css"><title>Sem conexão</title></head>
+<body><main>
+  <h1>📡 Sem resposta do PC</h1>
+  <p id="end"></p>
+  <div class="card">
+    <ol>
+      <li>O PC está ligado e o <b>SID Multideck</b> aberto?</li>
+      <li>Em <b>⚙ → 📱 Celular</b>, o controle pelo celular está ligado?</li>
+      <li>O <b>Tailscale</b> está conectado aqui no celular e no PC?</li>
+    </ol>
+    <button id="tentar">Tentar de novo</button>
+    <button class="sec" id="parear">Parear de novo / trocar de PC</button>
+  </div>
+</main>
+<script>
+try { document.querySelector('#end').textContent = 'Endereço: ' + (window.PimApp?.endereco?.() || '—'); } catch {}
+document.querySelector('#tentar').onclick = () => window.PimApp?.tentarDeNovo();
+document.querySelector('#parear').onclick = () => window.PimApp?.parearDeNovo();
+setTimeout(() => window.PimApp?.tentarDeNovo(), 15000);
+</script>
+</body></html>

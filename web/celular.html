@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120c1d">
+<title>SID Multideck · Celular</title>
+<style>
+  :root { --fundo:#0e0a16; --card:#1a1329; --card2:#221a36; --borda:#2e2445; --borda2:#3f3360; --texto:#ece6fa; --sec:#a79cc4; --roxo:#8b5cf6; --roxo2:#a78bfa; --verde:#2fbf6b; --verm:#e0566b; --ouro:#fcd34d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--fundo); color:var(--texto); font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding:0 0 calc(24px + env(safe-area-inset-bottom)); }
+  header { position:sticky; top:0; z-index:5; background:linear-gradient(180deg,#160f24,#120c1dee); border-bottom:1px solid var(--borda); padding:calc(10px + env(safe-area-inset-top)) 14px 10px; }
+  .topo { display:flex; align-items:center; gap:8px; }
+  .topo h1 { font-size:16px; margin:0; flex:1; }
+  .ponto { width:9px; height:9px; border-radius:50%; background:#555; flex:none; }
+  .ponto.ok { background:var(--verde); box-shadow:0 0 8px var(--verde); } .ponto.erro { background:var(--verm); }
+  #quando { color:var(--sec); font-size:11px; }
+  #abas { display:flex; gap:6px; overflow-x:auto; margin-top:10px; scrollbar-width:none; }
+  #abas::-webkit-scrollbar { display:none; }
+  .aba { flex:none; border:1px solid var(--borda2); background:var(--card); color:var(--texto); border-radius:999px; padding:7px 13px; font:inherit; display:flex; align-items:center; gap:6px; }
+  .aba.on { background:#2a1f40; border-color:var(--roxo); box-shadow:0 0 0 1px var(--roxo) inset; }
+  .aba .ponto { width:7px; height:7px; }
+  main { padding:12px; display:grid; gap:12px; }
+  .card { background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--borda); border-radius:16px; padding:14px; }
+  .card h2 { margin:0 0 10px; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .card h2 .dir { margin-left:auto; font-weight:400; color:var(--sec); font-size:12px; }
+  .grade { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .num { background:#120c1d; border:1px solid var(--borda); border-radius:12px; padding:8px 10px; }
+  .num b { display:block; font-size:17px; } .num span { color:var(--sec); font-size:11px; }
+  select, input[type=number] { width:100%; background:#120c1d; color:#fff; border:1px solid var(--borda2); border-radius:10px; padding:10px; font:inherit; }
+  button.pri { width:100%; margin-top:8px; background:var(--roxo); color:#fff; border:0; border-radius:12px; padding:12px; font:600 14px system-ui, sans-serif; }
+  button.pri:disabled { opacity:.5; }
+  .atual { color:var(--sec); font-size:12px; margin-bottom:8px; }
+  .atual b { color:var(--texto); }
+  .time { display:grid; gap:6px; }
+  .poke { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#120c1d; color:var(--texto); border:1px solid var(--borda); border-radius:12px; padding:10px 12px; font:inherit; }
+  .poke.on { border-color:var(--roxo); background:#24183a; }
+  .poke .nome { flex:1; } .poke small { color:var(--sec); }
+  .tag { font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px; background:#3a3050; }
+  .tag.sh { background:var(--ouro); color:#3b2400; } .tag.ativo { background:var(--roxo); color:#fff; }
+  .linha { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #ffffff0d; }
+  .linha:last-child { border-bottom:0; }
+  .linha .rot { flex:1; } .linha .rot small { display:block; color:var(--sec); font-size:11px; }
+  .linha input[type=number] { width:96px; }
+  .tg { appearance:none; width:44px; height:25px; border-radius:999px; background:#3a3050; position:relative; flex:none; margin:0; transition:background .15s; }
+  .tg::after { content:""; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#d9d2ea; transition:left .15s; }
+  .tg:checked { background:var(--roxo); } .tg:checked::after { left:22px; background:#fff; }
+  .dica { color:var(--sec); font-size:12px; }
+  .vazio { color:var(--sec); text-align:center; padding:28px 8px; }
+  .v { display:inline-block; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:800; }
+  .v.excepcional { background:#ffd34d; color:#3b2400; } .v.otimo { background:#2fbf6b; color:#062814; } .v.bom { background:#1f7a45; color:#d7ffe6; }
+  .oferta { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #ffffff0d; font-size:13px; }
+  .oferta:last-child { border-bottom:0; } .oferta .nome { flex:1; }
+  .alerta { background:#2a1f0c; border:1px solid #6b4f12; color:#fcd34d; border-radius:12px; padding:10px 12px; font-size:13px; }
+  .erro { background:#2a0f16; border:1px solid #7a2a36; color:#ffd9de; border-radius:12px; padding:12px; }
+  #toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(120px); background:#2a1f40; border:1px solid var(--roxo); color:#fff; padding:10px 16px; border-radius:999px; transition:transform .2s; z-index:9; max-width:90%; text-align:center; }
+  #toast.on { transform:translateX(-50%) translateY(0); }
+  details summary { color:var(--sec); cursor:pointer; margin-top:6px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topo"><span class="ponto" id="ponto"></span><h1>SID Multideck</h1><span id="quando"></span></div>
+  <div id="abas"></div>
+</header>
+<main id="main"><div class="vazio">Conectando ao PC…</div></main>
+<div id="toast"></div>
+<script>
+'use strict';
+// Tela do celular: servida pelo próprio SID Multideck (no PC). O token do pareamento vem no #t=… do
+// endereço (o app guarda) ou do armazenamento da página.
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => (n == null || !isFinite(n) ? '—' : Number(n) >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' mi' : Number(n) >= 1e4 ? Math.round(n / 1e3) + ' mil' : Number(n).toLocaleString('pt-BR'));
+let TOKEN = '';
+try {
+  const m = /[#&]t=([0-9a-f]{64})/.exec(location.hash);
+  if (m) { TOKEN = m[1]; localStorage.setItem('pim-token', TOKEN); } else TOKEN = localStorage.getItem('pim-token') || '';
+} catch { }
+let E = null, sel = null, ultimoOk = 0, falhou = '';
+try { sel = Number(localStorage.getItem('pim-sel')); if (!isFinite(sel)) sel = null; } catch { }
+
+// Nomes amigáveis das automações conhecidas; as outras aparecem com o nome do jogo separado em palavras.
+const ROTULOS = {
+  autoBallAteCapturar: ['Bola até capturar', 'joga pokébola até pegar o pokémon desejado'],
+  autoBallSemParar: ['Bola sem parar', 'joga pokébola em todo pokémon'],
+};
+const rotulo = (k) => ROTULOS[k]?.[0] ?? k.replace(/^auto/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
+
+async function api(caminho, corpo) {
+  const r = await fetch(caminho, {
+    method: corpo ? 'POST' : 'GET', cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + TOKEN, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  let j = null; try { j = await r.json(); } catch { }
+  if (!r.ok) { const e = new Error(j?.erro || 'erro ' + r.status); e.status = r.status; throw e; }
+  return j;
+}
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+async function mandar(cmd, ok) {
+  try { await api('/api/cmd', cmd); toast(ok || 'Pedido enviado ✓'); setTimeout(atualizar, 1200); }
+  catch (e) { toast('⚠ ' + e.message); }
+}
+
+async function atualizar() {
+  if (!TOKEN) { falhou = 'pareie'; return pintar(); }
+  try { E = await api('/api/estado'); ultimoOk = Date.now(); falhou = ''; }
+  catch (e) { falhou = e.status === 401 ? 'pareie' : 'offline'; }
+  pintar();
+}
+
+function conta() { return E?.contas?.find((c) => c.i === sel) ?? E?.contas?.[0] ?? null; }
+function pintar() {
+  $('#ponto').className = 'ponto ' + (falhou ? 'erro' : E ? 'ok' : '');
+  $('#quando').textContent = ultimoOk ? new Date(ultimoOk).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+  if (falhou === 'pareie') {
+    $('#abas').innerHTML = '';
+    $('#main').innerHTML = `<div class="erro" id="pareie"><b>Este celular não está pareado.</b><br>No PC, abra ⚙ → 📱 Celular, pegue o código de 6 dígitos e pareie pelo app.</div>${window.PimApp ? '<button class="pri" id="app-parear">Parear agora</button>' : ''}`;
+    return;
+  }
+  if (!E) {
+    if (falhou) $('#main').innerHTML = `<div class="erro">Sem resposta do PC. Confira se o SID Multideck está aberto e se o Tailscale está ligado no celular e no PC.</div>`;
+    return;
+  }
+  const c = conta();
+  if (c && sel !== c.i) sel = c.i;
+  $('#abas').innerHTML = E.contas.map((x) => `<button class="aba ${x.i === sel ? 'on' : ''}" data-i="${x.i}"><span class="ponto ${x.rel?.conectado ? 'ok' : x.ligada ? '' : 'erro'}"></span>${esc(x.nome)}${x.i === E.principal ? ' ★' : ''}</button>`).join('');
+  if (falhou === 'offline') $('#main').dataset.offline = '1'; else delete $('#main').dataset.offline;
+  // não redesenha enquanto o usuário mexe num campo (o select da hunt fecharia na cara dele)
+  if (document.activeElement && $('#main').contains(document.activeElement) && /SELECT|INPUT/.test(document.activeElement.tagName)) return;
+  $('#main').innerHTML = (falhou === 'offline' ? '<div class="alerta">Sem resposta do PC agora: mostrando o último estado.</div>' : '') + (c ? telaConta(c) : '<div class="vazio">Nenhuma conta.</div>');
+}
+
+function telaConta(c) {
+  const r = c.rel || {}, j = c.jogo || null;
+  if (!c.ligada) return `<div class="card"><h2>${esc(c.nome)}</h2><div class="dica">Conta desligada no PC.</div></div>` + (c.i === E.principal ? telaRadar(r) : '');
+  const status = `<div class="card"><h2>📊 Status <span class="dir">${r.conectado ? 'conectada' : r.login ? 'na tela de login' : 'conectando…'}</span></h2>
+    <div class="grade">
+      <div class="num"><b>${esc(r.nick || '—')}</b><span>nick</span></div>
+      <div class="num"><b>${fmt(j?.nivel ?? r.nivel)}</b><span>nível</span></div>
+      <div class="num"><b>${fmt(r.ouro)}</b><span>ouro</span></div>
+      <div class="num"><b>${r.xpMedindo ? 'medindo…' : fmt(r.xpH)}</b><span>XP/h</span></div>
+    </div></div>`;
+  if (!j) return status + `<div class="card"><div class="dica">Esperando a página do jogo dessa conta mandar hunt, time e automações…</div></div>` + (c.i === E.principal ? telaRadar(r) : '');
+  return status + telaHunt(j) + telaTime(j) + telaAuto(j) + (c.i === E.principal ? telaRadar(r) : '');
+}
+
+function telaHunt(j) {
+  const atual = j.hunts?.find((h) => h.slug === j.hunt);
+  const grupos = new Map();
+  for (const h of [...(j.hunts || [])].sort((a, b) => a.nivel - b.nivel)) {
+    const g = h.regiao || 'Outras'; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(h);
+  }
+  const opcoes = [...grupos].map(([g, l]) => `<optgroup label="${esc(g)}">${l.map((h) => `<option value="${esc(h.slug)}" ${h.slug === j.hunt ? 'selected' : ''}>${esc(h.nome)} · nv ${h.nivel}${h.slug === j.hunt ? ' (atual)' : ''}</option>`).join('')}</optgroup>`).join('');
+  return `<div class="card"><h2>🗺️ Onde caçar</h2>
+    <div class="atual">Agora: <b>${esc(atual?.nome ?? j.hunt ?? '—')}</b></div>
+    ${j.hunts?.length ? `<select id="hunt">${opcoes}</select><button class="pri" id="hunt-ok">Ir para essa hunt</button>` : '<div class="dica">Nenhuma hunt liberada encontrada.</div>'}
+  </div>`;
+}
+
+function telaTime(j) {
+  if (!j.time?.length) return '';
+  return `<div class="card"><h2>⚔️ Pokémon ativo</h2><div class="time">${j.time.map((p) => `
+    <button class="poke ${p.id === j.ativo ? 'on' : ''}" data-ativo="${p.id}">
+      <span class="nome">${esc(p.nome)} <small>nv ${fmt(p.nivel)}</small></span>
+      ${p.sh ? '<span class="tag sh">SHINY</span>' : ''}${p.pot > 1 ? `<span class="tag">P${p.pot}</span>` : ''}${p.id === j.ativo ? '<span class="tag ativo">ATIVO</span>' : ''}
+    </button>`).join('')}</div></div>`;
+}
+
+function telaAuto(j) {
+  const l = Object.entries(j.auto || {}).filter(([, v]) => typeof v === 'boolean' || typeof v === 'number')
+    .sort(([a], [b]) => (ROTULOS[b] ? 1 : 0) - (ROTULOS[a] ? 1 : 0) || a.localeCompare(b));
+  if (!l.length) return '';
+  return `<div class="card"><h2>🎯 O que capturar / automações</h2>${l.map(([k, v]) => `
+    <div class="linha"><div class="rot">${esc(rotulo(k))}${ROTULOS[k]?.[1] ? `<small>${esc(ROTULOS[k][1])}</small>` : ''}</div>
+      ${typeof v === 'boolean' ? `<input type="checkbox" class="tg" data-auto="${esc(k)}" ${v ? 'checked' : ''}>`
+        : `<input type="number" inputmode="numeric" data-auto-num="${esc(k)}" value="${v}">`}
+    </div>`).join('')}
+    <div class="dica" style="margin-top:6px">São as mesmas opções de automação da conta no jogo: mudar aqui é igual a mudar lá.</div></div>`;
+}
+
+function telaRadar(r) {
+  if (!('radarLiberado' in E)) return ''; // edição sem o Radar
+  if (!E.radarLiberado) return `<div class="card"><h2>🛒 Radar de Mercado</h2><div class="dica">Radar travado: libere no PC (⚙ → Radar de Mercado).</div></div>`;
+  const rc = E.radar || {}, est = r.radar || {}, comp = est.compra || {};
+  const ofertas = (est.ofertas || []).map((o) => `<div class="oferta"><span class="v ${esc(o.veredito)}">${esc(String(o.veredito).toUpperCase())}</span>
+    <span class="nome">${esc(o.nome)}${o.sh ? ' ✨' : ''} <small class="dica">nv ${o.lv ?? '?'}</small></span><b>${fmt(o.preco)} ${o.moeda === 'orb' ? '💎' : '🪙'}</b></div>`).join('');
+  return `<div class="card"><h2>🛒 Radar de Mercado <span class="dir">${esc(E.radarNick || '')}</span></h2>
+    <div class="linha"><div class="rot">Radar ligado<small>vigia, avisos e painel na conta principal</small></div><input type="checkbox" class="tg" data-radar="on" ${rc.on ? 'checked' : ''}></div>
+    <div class="linha"><div class="rot">Compra automática<small>${comp.pausado ? '⏸ pausada depois de recusas: retome no PC' : `hoje: ${comp.compras ?? 0} compra(s)`}</small></div><input type="checkbox" class="tg" data-radar="compraOn" ${rc.compra?.on ? 'checked' : ''}></div>
+    <div class="linha"><div class="rot">🔒 Travar compras<small>bloqueia qualquer compra automática na hora</small></div><input type="checkbox" class="tg" data-radar="travado" ${rc.compra?.travado ? 'checked' : ''}></div>
+    ${ofertas ? `<details open><summary>Melhores ofertas agora</summary>${ofertas}</details>` : '<div class="dica" style="margin-top:6px">Nenhuma oferta boa no momento.</div>'}
+  </div>`;
+}
+
+document.addEventListener('click', (e) => {
+  const aba = e.target.closest('.aba');
+  if (aba) { sel = Number(aba.dataset.i); try { localStorage.setItem('pim-sel', sel); } catch { } return pintar(); }
+  if (e.target.id === 'app-parear') return window.PimApp?.parearDeNovo();
+  if (e.target.id === 'hunt-ok') {
+    const s = $('#hunt'); if (!s) return;
+    const nome = s.options[s.selectedIndex]?.text.replace(/ · .*/, '');
+    return mandar({ conta: sel, t: 'hunt.select', slug: s.value }, 'Indo para ' + nome + '…');
+  }
+  const p = e.target.closest('[data-ativo]');
+  if (p && !p.classList.contains('on')) return mandar({ conta: sel, t: 'team.active', pokemonId: Number(p.dataset.ativo) }, 'Trocando o pokémon ativo…');
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.auto) mandar({ conta: sel, t: 'auto.set', campos: { [t.dataset.auto]: t.checked } });
+  else if (t.dataset.autoNum) { const v = Number(t.value); if (isFinite(v)) mandar({ conta: sel, t: 'auto.set', campos: { [t.dataset.autoNum]: v } }); }
+  else if (t.dataset.radar) mandar({ conta: E.principal ?? 0, t: 'radar', radar: { [t.dataset.radar]: t.checked } });
+  t.blur();
+});
+
+atualizar();
+setInterval(() => { if (!document.hidden) atualizar(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizar(); });
+</script>
+</body>
+</html>

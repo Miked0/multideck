@@ -30,7 +30,7 @@ O Pro é a mesma janela, com as ferramentas para quem leva o jogo a sério:
   Ele procura as hunts em que os selvagens são **fracos ×4** ao seu golpe e as que estão perigosas para o seu pokemon, e pode **trocar de hunt sozinho** quando aparece uma melhor.
 - **Tempo até o próximo grande marco:** quanto falta para o seu pokemon (ou treinador) chegar a **+100, +500 e +1.000 níveis**. A conta acompanha a subida: as hunts que vão sendo liberadas no caminho entram no cálculo, como se você fosse sempre para a melhor hunt de cada momento.
 
-O Pro é vendido como **código de apoiador**. Fale com a gente no Discord: **.mikedev**
+O Pro é liberado com um código pessoal, pelo nick da conta. Fale com a gente no Discord: **.mikedev**
 
 ## Aviso
 

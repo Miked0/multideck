@@ -1,0 +1,129 @@
+POKEIDLE MULTIDECK (edição gratuita do PokeIdle Multi)
+======================================================
+
+As 4 contas do PokeIdle numa janela só, com recompra, eco, ULTRA, lives e app do celular.
+
+BARRA DE CIMA (duas linhas, no estilo do PokeIdle Deck)
+Linha 1, da esquerda para a direita:
+- Grade 2×2 / Colunas / Foco: como as contas aparecem. Grade = 2×2; Colunas = todas lado a lado;
+  Foco = só a conta selecionada na janela toda (as outras continuam rodando por trás).
+- Abas das contas: nome, ouro (●) e XP do treinador por hora (▲). Clique para SELECIONAR a conta
+  (no Foco, ela passa a ser a que aparece). Duplo clique: Foco direto nela.
+  Passe o mouse na aba para ver os botões:
+    👁/◌  mostra ou esconde a conta (escondida ela continua rodando, sem recarregar quando volta);
+    🔊/🔇  liga ou silencia o som;
+    ⋯     opções: renomear, recompra, lives (principal), recarregar a página, desligar a conta
+          (desligar fecha o navegador dela e libera memória; o login continua salvo).
+- Eco: o que você clica numa conta se repete nas outras (só cliques, nunca o que você digita).
+       Começa desligado toda vez que o programa abre.
+- − Zoom 100% +: zoom da página do jogo em todas as contas (50% a 200%).
+- 📺 Lives: painel multistream. Mostra as lives escolhidas numa faixa baixa no topo, com as contas
+       embaixo; "← Contas" volta. Fora dessa aba as lives continuam rodando escondidas.
+- /hunt: liga a extensão "/hunt for PokeIdle" (de um fã, não oficial) em todas as contas: mostra acima do
+       pokémon as melhores hunts por XP/h e ouro/h. Na primeira vez o programa baixa a versão publicada
+       na loja do Firefox e depois confere atualizações ao abrir. O código dela não vem com o programa
+       (licença "todos os direitos reservados"). Fica em %LOCALAPPDATA%\PokeIdleMulti\extensoes.
+- ULTRA: liga o "Modo ULTRA Economia" do próprio jogo em todas as contas.
+- Menos animações: desliga as animações contínuas do jogo (mais leve com 4 contas).
+- ⚙: ordem das contas e atalhos.
+Linha 2: tudo da conta selecionada (nick, há quanto tempo está rodando, ouro, XP/h, nível, recompra,
+lives) e, à direita, as lives da conta principal.
+As telas das contas e das lives ficam separadas por uma borda fina.
+
+RECOMPRA (⋯ > Recompra…, por conta)
+Compra pokébolas, poções e revives no Market do NPC quando o estoque fica abaixo do mínimo,
+até a quantidade que você escolher, sem deixar o ouro cair abaixo de um piso.
+- Uma compra a cada 4 segundos: primeiro poções, depois revives, depois pokébolas.
+- Poção "Automática": escolhe a de melhor custo-benefício para o seu pokémon ativo.
+- Pode pôr a poção escolhida em 1º na fila do "Usar Poções" do jogo.
+- 3 compras seguidas sem dar certo: pausa de 2 minutos.
+
+APP DO CELULAR (Android) — ⚙ > 📱 Celular
+Pelo celular você vê o status de cada conta e troca a hunt, o pokémon ativo e as automações de
+captura. Funciona em dados móveis e em qualquer Wi-Fi.
+1. Instale o Tailscale (tailscale.com/download) no PC e no celular e entre com a MESMA conta nos dois.
+2. No Multi: ⚙ > 📱 Celular > ligue "Deixar o app do celular controlar este PC". Na primeira vez o
+   Windows pergunta sobre o firewall: permita em redes privadas.
+3. Instale o PokeIdleMultiCelular.apk no celular (permita "instalar apps desconhecidos" para o
+   gerenciador de arquivos ou o navegador que abrir o APK).
+4. No app, digite o endereço (100.x.x.x:8787) e o código de 6 dígitos mostrados no Multi.
+Segurança: o Multi só aceita o próprio PC e a sua rede do Tailscale (a rede local é opcional); o código
+vale 10 minutos e para um celular; o celular recebe uma chave própria e o Multi guarda só um resumo
+(hash) dela. "Desconectar todos" derruba todos os celulares.
+O PC precisa estar ligado com o Multi aberto.
+
+AO ABRIR
+O programa liga as 4 contas sozinho, uma de cada vez, na ordem da barra.
+
+LIVES POR CONTA
+Só a conta principal (a 1ª aba da barra) tem lives: 1 da Twitch e 2 da Kick (as duas Kicks usam o mesmo login).
+As alts não abrem lives (cada live é uma página inteira e pesa na RAM). Escolha as lives em ⋯ > Lives desta conta (na aba da principal) ou em "📺 Lives da conta" na linha de status.
+A tela fica aberta enquanto você escolhe: feche quando terminar.
+
+ABA 📺 LIVES
+As lives ficam numa faixa baixa no topo (no máximo 360 px de altura, quadros 16:9) e as contas continuam
+aparecendo embaixo: telas de live menores pesam menos na placa de vídeo e na CPU.
+
+TELAS (⚙ Opções, 📱 Celular…)
+Abrem como uma janela flutuante: só a caixa da tela cobre o jogo; em volta, as contas continuam
+aparecendo e rodando normalmente. Feche no botão Fechar ou com Esc.
+
+LIVES SÓ COM ÁUDIO (tela de lives, ligado de fábrica)
+A live da Twitch roda só com o áudio (sem decodificar nem desenhar vídeo): menos memória e CPU, e o
+canal continua contando você como espectador. Se o saldo de pontos não subir em 40 min assim, a live
+volta sozinha para 160p por 24 h. A Kick não tem modo só áudio: fica na menor qualidade (160p).
+
+LIVES AUTOMÁTICAS (vale para todas as contas; liga/desliga na tela de lives)
+- As lives rodam em segundo plano o tempo todo enquanto o programa está aberto, mesmo fora da aba
+  📺 Lives: você alterna entre assistir e olhar as contas sem parar os pontos.
+- Escolha automática: preenche as vagas vazias, troca quando o streamer oficial sai do ar (depois de
+  1 minuto) e sobe para um preferido quando ele entra no ar. Preferidos (na ordem): yoda, biscoitão,
+  keenzy, axt — editável na tela. Sem nenhum deles no ar, vai em qualquer streamer oficial ao vivo.
+  Canal digitado à mão que não é oficial nunca é trocado.
+- Baú de +50 da Twitch: coletado sozinho.
+- Modo leve (menos RAM): vídeo na qualidade mínima (160p na Twitch; a menor da Kick), listas de canais
+  escondidas e o chat da Twitch recolhido. A cada 4 minutos o chat da Twitch abre sozinho por alguns
+  segundos para pegar o baú e resgatar, e recolhe de novo (se você abrir o chat, ele fica aberto).
+- Resgate automático: quando o saldo do canal dá, o quadro resgata a recompensa do PokeIdle escolhida
+  (padrão: +15% XP de 1 hora; nunca os pacotes de 3h/5h/10h). A etiqueta do quadro mostra os resgates.
+- Os pontos vão para a conta da Twitch/Kick logada em cada quadro: use "Entrar na Twitch/Kick nesta
+  conta…" com a conta vinculada àquele treinador.
+
+CÓDIGO DE INDICAÇÃO NAS ALTS
+As contas 2, 3 e 4 (as alts) usam o código EC3JVF2 (o mesmo do link https://pokeidle.io/?ref=EC3JVF2):
+- conta criada nesses painéis já nasce indicada por ele;
+- conta que já existe: no jogo, abra "Indique & Ganhe" → "Alguém te indicou?". O campo já vem preenchido
+  com o código; clique em Confirmar. O jogo só aceita isso antes da 1ª compra de diamantes.
+Para trocar ou tirar o código, edite "ref" no config.json (%LOCALAPPDATA%\PokeIdleMulti\config.json).
+
+LOGIN COM O GOOGLE
+Cada conta do Multi tem o próprio navegador, separado do Comet/Chrome (o Multi não lê dados de outros navegadores): entre com o Google uma vez em
+cada conta (o login fica salvo). Se o Google disser que "o navegador pode não ser seguro", o programa
+ajusta o navegador daquela conta sozinho e volta para o jogo: é só clicar em Google de novo.
+
+SEU LOGIN FICA SÓ NO SEU COMPUTADOR
+- O login é feito direto no site (PokeIdle, Google, Twitch, Kick). O programa não lê senhas nem o
+  que você digita, não tem servidor nem telemetria: ninguém do projeto tem acesso aos seus logins.
+- Manter o login salvo é opcional. Por padrão ele fica guardado no seu PC, em
+  %LOCALAPPDATA%\PokeIdleMulti\Conta1 ... Conta4. Para não guardar: saia da conta no jogo antes de
+  fechar o programa, ou apague a pasta da conta com o programa fechado.
+
+DETALHES
+- A configuração fica em %LOCALAPPDATA%\PokeIdleMulti\config.json
+  e os logins em %LOCALAPPDATA%\PokeIdleMulti\Conta1 ... Conta4.
+- Se o jogo recarregar sozinho (versão nova), o programa reaplica ULTRA, animações, som e recompra.
+- Erros ficam em PokeIdleMulti.log, ao lado do .exe.
+- Precisa do Microsoft Edge WebView2 Runtime (já vem no Windows 10/11) e do arquivo WebView2Loader.dll
+  (da Microsoft, assinado por ela) na mesma pasta do PokeIdleMulti.exe.
+- Na primeira execução o Windows pode avisar "O Windows protegeu o computador":
+  "Mais informações" > "Executar assim mesmo".
+
+REGRAS DO JOGO (Termos, seção 5)
+- Automações são permitidas, desde que não explorem falhas, não burlem limites e não sobrecarreguem o servidor.
+- Até 4 contas por pessoa; até 4 criadas e 4 conectadas ao mesmo tempo por rede.
+- Proibido jogar por VPN, VPS ou proxy. Trocas entre as suas contas só pelo Mercado da Comunidade.
+
+CRÉDITOS
+A recompra, o eco e o "menos animações" foram adaptados do PokeIdle Deck
+(https://github.com/darlanhms/pokeidleDeck), licença MIT — veja LICENCA-PokeIdleDeck.txt.
+Código-fonte: https://github.com/Miked0/multideck (licença MIT).

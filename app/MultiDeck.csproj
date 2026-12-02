@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Programa principal em C# (WinForms + WebView2) sobre o .NET Framework 4.8, que já vem no Windows 10/11:
+    não precisa instalar runtime nenhum. As telas e os scripts do jogo ficam em ../web e vão embutidos.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>SIDMultideck</AssemblyName>
+    <RootNamespace>MultiDeck</RootNamespace>
+    <!-- ícone no padrão SID: o Pro leva a tarja menta "PRO"; a gratuita, só o triângulo-foguete -->
+    <ApplicationIcon Condition="Exists('Pago')">..\icone\sid-multideck-pro.ico</ApplicationIcon>
+    <ApplicationIcon Condition="!Exists('Pago')">..\icone\sid-multideck.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>2.1.0</Version>
+    <Company>Solution Innova Digital</Company>
+    <Product>SID Multideck</Product>
+    <Copyright>© 2026 Solution Innova Digital</Copyright>
+    <Description>SID Multideck - várias contas numa janela</Description>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" Condition="Exists('Pago')" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\web\*.html;..\web\*.js;..\web\*.css" LogicalName="web/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\web\fontes\*.woff2" LogicalName="fontes/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\recursos\pix-copia-e-cola.txt;..\recursos\pix-qr.svg" LogicalName="recursos/%(Filename)%(Extension)" Condition="Exists('..\recursos\pix-qr.svg')" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MultiDeck.Testes" />
+  </ItemGroup>
+</Project>
