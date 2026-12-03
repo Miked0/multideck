@@ -181,11 +181,11 @@ def test_tela_de_hunts(barra, estado):
     assert {'cmd': 'huntsObjetivo', 'i': 0, 'nome': 'ouro'} in cmds
 
 
-def test_mercado_na_edicao_gratuita_mostra_o_pro(barra, estado):
-    assert not barra.pg.is_visible('#bt-pro')  # na Pro o botão é o do Radar
+def test_mercado_so_com_etiquetas_explica_as_etiquetas(barra, estado):
+    assert not barra.pg.is_visible('#bt-mercado')  # com o Radar, o botão é o dele
     novo = copy.deepcopy(estado)
     novo['gratis'] = True
     barra.atualizar(novo)
-    barra.pg.click('#bt-pro')
+    barra.pg.click('#bt-mercado')
     txt = barra.pg.inner_text('#modal')
-    assert 'ÓTIMO' in txt and 'SID Multideck Pro' in txt and 'Compra automática' in txt and '.mikedev' in txt
+    assert 'ÓTIMO' in txt and 'veredito do preço' in txt

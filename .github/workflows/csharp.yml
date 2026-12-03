@@ -1,5 +1,5 @@
 # Compila e testa o SID Multideck em C# (WinForms + WebView2, .NET Framework 4.8) no Windows.
-# Gera o zip da edição Pro e o da edição gratuita (exportada sem o Radar) como artefatos.
+# Gera o zip do programa como artefato.
 name: csharp
 
 on:
@@ -33,7 +33,7 @@ jobs:
       - name: Testes (lógica pura)
         run: dotnet test testes-cs -c Release --nologo -v q
 
-      - name: Compilar (Pro)
+      - name: Compilar
         run: dotnet build app -c Release --nologo -v q -warnaserror:CS8600
 
 

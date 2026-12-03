@@ -28,7 +28,7 @@ namespace MultiDeck
         static readonly Dados[] dados = Enumerable.Range(0, Produto.NumContas).Select(_ => new Dados()).ToArray();
         static readonly TimeSpan IntervaloTroca = TimeSpan.FromMinutes(15);
 
-        /// <summary>Scripts da página de cada conta: o motor do Pro (contas do /hunt) antes do hunts.js.</summary>
+        /// <summary>Scripts da página de cada conta: o motor do /hunt (quando existe) antes do hunts.js.</summary>
         public static IEnumerable<string> Scripts()
         {
             yield return Recursos.Texto("web/hunts.js");

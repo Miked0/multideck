@@ -41,15 +41,15 @@ def esperar(jogo, cond, timeout=8000):
 
 
 def test_veredito_em_cada_card_sem_o_valor(jogo):
-    assert jogo.pg.evaluate('!!window.__pimEtiquetas && !window.__pimMercadoPro')
+    assert jogo.pg.evaluate('!!window.__pimEtiquetas && !window.__pimMercadoCompleto')
     jogo.pg.evaluate('h => document.body.insertAdjacentHTML("beforeend", h)', CARDS)
     a = {'id': 1, 'tipo': 'pokemon', 'preco': 600, 'moeda': 'orb', 'qtd': 1, 'ficha': ficha()}
     b = {'id': 2, 'tipo': 'pokemon', 'preco': 1150, 'moeda': 'orb', 'qtd': 1, 'ficha': ficha()}
     jogo.mandar({'t': 'market', 'aba': 'vitrine', 'linhas': [a, b]})
     assert esperar(jogo, lambda: jogo.pg.locator('.pim-et').all_inner_texts() == ['EXCEPCIONAL', 'CARO'])
     dica = jogo.pg.get_attribute('.pim-et >> nth=0', 'title')
-    assert '6 venda(s) parecida(s)' in dica and 'Pro' in dica
-    assert 'vale' not in dica  # o valor estimado é da Pro
+    assert '6 venda(s) parecida(s)' in dica
+    assert 'vale' not in dica  # sem o valor estimado
     h = jogo.comandos('market.historicoGlobal')
     assert len(h) == 1 and h[0]['busca'] == 'Charizard' and h[0]['tipo'] == 'pokemon'
 

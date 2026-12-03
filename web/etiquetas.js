@@ -1,9 +1,8 @@
-// SID Multideck — etiquetas do Mercado (edição gratuita).
+// SID Multideck — etiquetas do Mercado.
 // Põe em cada anúncio de pokémon do Mercado da Comunidade o veredito do preço (EXCEPCIONAL, ÓTIMO, BOM,
-// JUSTO ou CARO), comparando com as vendas parecidas da Tabela de preços do próprio jogo. O valor estimado,
-// a faixa, os preços ao anunciar, os avisos e a compra automática são da edição Pro (web/radar.js).
+// JUSTO ou CARO), comparando com as vendas parecidas da Tabela de preços do próprio jogo.
 (() => {
-  if (window.top !== window || window.__pimEtiquetas || window.__pimMercadoPro || !/(^|\.)pokeidle\.io$/.test(location.hostname)) return;
+  if (window.top !== window || window.__pimEtiquetas || window.__pimMercadoCompleto || !/(^|\.)pokeidle\.io$/.test(location.hostname)) return;
   const bus = window.__pimBus;
   const N = window.__pimRadarNucleo;
   if (!bus || !N) return;
@@ -11,7 +10,6 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ler = (k, padrao) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? padrao; } catch { return padrao; } };
   const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
-  const PRO = 'Valor estimado, faixa de preço, preços ao anunciar, avisos e compra automática: SID Multideck Pro (botão 🛒 Mercado).';
 
   // catálogo e nota (módulos públicos do próprio jogo)
   const especies = new Map();
@@ -98,9 +96,9 @@
   .pim-et.v-excepcional{background:#ffd34d;color:#3b2400}.pim-et.v-otimo{background:#2fbf6b;color:#062814}.pim-et.v-bom{background:#1f7a45;color:#d7ffe6}
   .pim-et.v-justo{background:#3a3550;color:#d9d4ef}.pim-et.v-caro{background:#7a2a36;color:#ffd9de}.pim-et.v-poucas,.pim-et.v-carregando{background:#2a2438;color:#9f97b8}`;
   function selo(it) {
-    if (!it) return `<span class="pim-et v-carregando" title="${esc(PRO)}">…</span>`;
+    if (!it) return `<span class="pim-et v-carregando" title="Carregando as vendas parecidas…">…</span>`;
     const nome = it.veredito === 'poucas' ? 'POUCAS VENDAS' : N.nomeDoVeredito(it.veredito);
-    return `<span class="pim-et v-${it.veredito}" title="${esc(`Comparado com ${it.n} venda(s) parecida(s) dos últimos 30 dias. ${PRO}`)}">${esc(nome)}</span>`;
+    return `<span class="pim-et v-${it.veredito}" title="${esc(`Comparado com ${it.n} venda(s) parecida(s) dos últimos 30 dias.`)}">${esc(nome)}</span>`;
   }
 
   let agendado = false;

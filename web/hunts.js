@@ -53,7 +53,7 @@
   }
 
   const RISCO_DE = (pct) => (pct >= 60 ? 'alto' : pct >= 25 ? 'medio' : 'baixo');
-  const contextoMotor = () => null, calcularMarcos = () => null; // o motor do /hunt é do Pro
+  const contextoMotor = () => null, calcularMarcos = () => null;
 
   async function calcular() {
     const X = window.__pimXP;

@@ -1,5 +1,5 @@
-POKEIDLE MULTIDECK (edição gratuita do PokeIdle Multi)
-======================================================
+SID MULTIDECK
+=============
 
 As 4 contas do PokeIdle numa janela só, com recompra, eco, ULTRA, lives e app do celular.
 
@@ -19,10 +19,10 @@ Linha 1, da esquerda para a direita:
 - − Zoom 100% +: zoom da página do jogo em todas as contas (50% a 200%).
 - 📺 Lives: painel multistream. Mostra as lives escolhidas numa faixa baixa no topo, com as contas
        embaixo; "← Contas" volta. Fora dessa aba as lives continuam rodando escondidas.
-- /hunt: liga a extensão "/hunt for PokeIdle" (de um fã, não oficial) em todas as contas: mostra acima do
-       pokémon as melhores hunts por XP/h e ouro/h. Na primeira vez o programa baixa a versão publicada
-       na loja do Firefox e depois confere atualizações ao abrir. O código dela não vem com o programa
-       (licença "todos os direitos reservados"). Fica em %LOCALAPPDATA%\PokeIdleMulti\extensoes.
+- 🗺 Hunts: as melhores hunts liberadas de cada conta em XP, ouro e shiny (Hunt Analyser do próprio jogo
+       + o que a conta mediu de verdade). Pode trocar de hunt sozinho quando outra rende 10% a mais,
+       no máximo a cada 15 min; hunt com risco de morte alto nunca é escolhida.
+- 🛒 Mercado: etiqueta com o veredito do preço em cada anúncio de pokémon do Mercado da Comunidade.
 - ULTRA: liga o "Modo ULTRA Economia" do próprio jogo em todas as contas.
 - Menos animações: desliga as animações contínuas do jogo (mais leve com 4 contas).
 - ⚙: ordem das contas e atalhos.

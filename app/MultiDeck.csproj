@@ -12,9 +12,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>SIDMultideck</AssemblyName>
     <RootNamespace>MultiDeck</RootNamespace>
-    <!-- ícone no padrão SID: o Pro leva a tarja menta "PRO"; a gratuita, só o triângulo-foguete -->
-    <ApplicationIcon Condition="Exists('Pago')">..\icone\sid-multideck-pro.ico</ApplicationIcon>
-    <ApplicationIcon Condition="!Exists('Pago')">..\icone\sid-multideck.ico</ApplicationIcon>
+    <!-- ícone no padrão SID (triângulo-foguete) -->
+    <ApplicationIcon>..\icone\sid-multideck.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>2.1.0</Version>
     <Company>Solution Innova Digital</Company>
@@ -29,7 +28,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" Condition="Exists('Pago')" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\web\*.html;..\web\*.js;..\web\*.css" LogicalName="web/%(Filename)%(Extension)" />
