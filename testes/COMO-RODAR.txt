@@ -1,0 +1,8 @@
+Testes do PokeIdle Multi
+
+Interface (barra, painel 📈, bot 🎯) — Python + Playwright + Chrome:
+    python -m pytest testes -q
+  (ajuste CHROME em testes/conftest.py para o caminho do seu Chrome/Edge)
+
+Regras puras (grade das janelas, lives automáticas, conta principal) — Go:
+    go test ./grade/ ./regras/

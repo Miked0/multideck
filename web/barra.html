@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SID Multideck</title>
+<style>
+  /* tema SID (Manual de Identidade SID v1.0): Noite de fundo, Roxo Órbita nos destaques, Menta Propulsão nos realces.
+     Fontes da marca embutidas no .exe (o programa troca o marcador abaixo pelos @font-face); sem elas, Segoe UI. */
+  /*FONTES-SID*/
+  :root { --fundo:#17141D; --faixa:#1C1825; --card:#211B2B; --card2:#2A2336; --borda:#3A3149; --borda2:#5B3E8F; --texto:#EDE8F5; --sec:#B7AECA;
+          --roxo:#6516BD; --roxo2:#68E0BC; --menta:#68E0BC; --profundo:#2B0A57; --ouro:#fbbf24; --gema:#5fd0ff; --xp:#7cb4ff; --ok:#68E0BC; --av:#f5b83d; --erro:#FF6B7A;
+          --display:'SID Display','Arial Narrow',sans-serif; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--fundo); color:var(--texto); font:500 12px/1.3 'SID Texto', "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; overflow:hidden; user-select:none; }
+  button { font:inherit; color:inherit; background:var(--card2); border:1px solid var(--borda); border-radius:8px; padding:4px 10px; cursor:pointer; transition:background .12s, border-color .12s, color .12s; }
+  button:hover { background:#33293F; border-color:var(--borda2); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.on { background:var(--roxo); border-color:var(--roxo); color:#fff; box-shadow:0 0 0 1px #68E0BC33; }
+  button:focus-visible { outline:2px solid var(--menta); outline-offset:1px; }
+
+  /* ── linha 1: ferramentas ── */
+  #barra { height:40px; display:flex; align-items:center; gap:6px; padding:0 8px; background:var(--profundo); border-bottom:2px solid var(--roxo); }
+  .grupo { display:flex; align-items:center; gap:2px; padding:2px; background:#1A0740; border:1px solid var(--borda); border-radius:9px; flex:none; }
+  .grupo button { border:0; background:transparent; border-radius:7px; height:26px; padding:0 9px; color:var(--sec); }
+  .grupo button:hover { background:#3A1A70; color:var(--texto); }
+  .grupo button.on { background:var(--menta); color:var(--profundo); font-weight:800; box-shadow:none; }
+  .sep { width:1px; height:22px; background:var(--borda); flex:none; }
+  #contas { display:flex; gap:4px; flex:1; min-width:0; }
+  .card { position:relative; flex:1 1 0; min-width:0; max-width:270px; height:30px; display:flex; align-items:center; border-radius:8px; container-type:inline-size;
+          background:var(--card); border:1px solid var(--borda); transition:border-color .15s, background .15s; }
+  .card:hover { background:#2A2336; }
+  .card.sel { border-color:var(--menta); background:#2A2140; box-shadow:0 -2px 0 var(--menta) inset; }
+  .card.escondida .corpo { opacity:.55; }
+  .card.off { opacity:.45; }
+  .card .corpo { flex:1; min-width:0; height:100%; display:flex; align-items:center; gap:6px; padding:0 6px 0 9px; cursor:pointer; white-space:nowrap; overflow:hidden; }
+  .bola { width:7px; height:7px; border-radius:50%; background:#555; flex:none; }
+  .bola.ok { background:var(--ok); box-shadow:0 0 6px #34d39999; } .bola.av { background:var(--av); box-shadow:0 0 6px #f59e0b88; } .bola.off { background:transparent; border:1px solid #666; }
+  .nome { font-weight:650; overflow:hidden; text-overflow:ellipsis; min-width:30px; flex:0 1 auto; }
+  .chip { flex:none; display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:999px; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .chip.ouro { color:var(--ouro); background:#fbbf2414; }
+  .chip.xp { color:var(--xp); background:#7cb4ff14; }
+  .chip.xp.medindo { opacity:.6; }
+  .estado { color:var(--sec); overflow:hidden; text-overflow:ellipsis; }
+  @container (max-width: 230px) { .chip.xp { display:none; } }
+  @container (max-width: 160px) { .chip.ouro { display:none; } }
+  .bts { position:absolute; right:2px; top:2px; bottom:2px; display:flex; align-items:center; gap:1px; padding-left:14px; opacity:0; pointer-events:none;
+         background:linear-gradient(90deg, transparent, #2A2336 14px); border-radius:0 7px 7px 0; transition:opacity .12s; }
+  .card:hover .bts { opacity:1; pointer-events:auto; }
+  .bts button { padding:0; width:22px; height:22px; border-radius:6px; background:transparent; border-color:transparent; font-size:11px; }
+  .bts button:hover { background:#3A3149; }
+  .nota { position:absolute; inset:2px; display:flex; align-items:center; background:#211B2Bf5; color:#fcd34d; padding:0 8px; border-radius:7px; font-size:11px; z-index:5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+  #zoom { display:flex; align-items:center; gap:2px; }
+  #zoom span { min-width:42px; text-align:center; color:var(--sec); font-variant-numeric:tabular-nums; }
+  #ferramentas { display:flex; gap:3px; flex:none; }
+  #ferramentas button { height:28px; padding:0 9px; }
+  @media (max-width: 1500px) { .longo { display:none; } }
+
+  /* ── linha 2: status da conta selecionada ── */
+  #status { height:32px; display:flex; align-items:center; gap:10px; padding:0 12px; background:var(--faixa); border-bottom:1px solid var(--borda); white-space:nowrap; overflow:hidden; }
+  #status .titulo { font-weight:700; }
+  #status .seco { color:var(--sec); }
+  #status .item { display:inline-flex; align-items:center; gap:4px; }
+  #status .ouro { color:var(--ouro); font-weight:600; } #status .xp { color:var(--xp); font-weight:600; }
+  #status .dir { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  #status .pilula { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 9px; border-radius:999px; background:#2A2336; border:1px solid var(--borda); color:var(--texto); cursor:pointer; }
+  #status .pilula:hover { border-color:var(--borda2); }
+  #status .pilula.vivo { border-color:var(--menta); box-shadow:0 0 0 1px #68E0BC44 inset; }
+  #status .pilula.alerta { border-color:#8a3443; color:#ffb4c0; }
+
+  #aviso { position:fixed; left:50%; transform:translateX(-50%); top:44px; z-index:30; max-width:70%; background:#2a1f0c; color:#fcd34d; border:1px solid #6b4f12; border-radius:999px; padding:5px 14px; box-shadow:0 6px 20px #0008; font-size:11px; display:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #aviso.on { display:block; }
+
+  /* ── telas (modais): janela flutuante por cima das contas. O programa recorta a barra só na faixa de cima
+     e na caixa (o resto mostra as contas), então o fundo aqui não aparece. ── */
+  #modal { position:fixed; inset:72px 0 0 0; z-index:40; display:none; align-items:flex-start; justify-content:center; background:transparent; overflow:auto; padding:14px 12px; }
+  #modal.on { display:flex; }
+  .caixa { background:#1C1825; border:1px solid var(--borda2); border-top:3px solid var(--roxo); border-radius:10px; padding:18px 20px; width:min(600px,100%); max-height:calc(100vh - 72px - 28px); overflow:auto; }
+  .caixa.larga { width:min(860px,100%); }
+  .caixa h2 { margin:0 0 12px; font:900 24px/.95 var(--display); text-transform:uppercase; letter-spacing:.01em; color:var(--texto); display:flex; align-items:center; gap:8px; }
+  .caixa label { display:flex; align-items:center; gap:8px; margin:8px 0; }
+  .caixa input[type=text], .caixa input[type=number], .caixa select { background:#14111A; color:#fff; border:1px solid var(--borda2); border-radius:6px; padding:5px 8px; outline:none; font:inherit; }
+  .caixa input:focus, .caixa select:focus { border-color:var(--roxo2); }
+  .caixa input[type=number] { width:96px; }
+  .caixa fieldset { border:1px solid var(--borda); border-radius:12px; margin:10px 0; padding:6px 12px 10px; }
+  .caixa legend { padding:0 4px; color:var(--sec); }
+  .rodape { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+  .dica { color:var(--sec); font-size:11px; margin:4px 0; }
+  .ordem-item { display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--card2); border:1px solid var(--borda); border-radius:10px; margin:4px 0; }
+  .ordem-item span { flex:1; }
+  .registro { background:#0b0712; border-radius:8px; padding:6px 8px; max-height:160px; overflow:auto; font:11px/1.45 Consolas, monospace; color:var(--sec); white-space:pre-wrap; }
+  /* interruptor (toggle) roxo, como no jogo */
+  .tg { appearance:none; width:34px; height:19px; border-radius:999px; background:#3A3149; position:relative; cursor:pointer; flex:none; transition:background .15s; margin:0; }
+  .tg::after { content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#d9d2ea; transition:left .15s; }
+  .tg:checked { background:var(--roxo); } .tg:checked::after { left:17px; background:#fff; }
+  /* abas e tabelas (Hunts, Radar) */
+  .abas { display:flex; gap:4px; margin:-2px 0 12px; border-bottom:1px solid var(--borda); }
+  .abas button { border:0; border-radius:8px 8px 0 0; background:transparent; color:var(--sec); padding:7px 12px; }
+  .abas button.on { background:#2A2140; color:#fff; box-shadow:0 -2px 0 var(--menta) inset; }
+  .tabela { width:100%; border-collapse:collapse; }
+  .tabela th { text-align:left; color:var(--sec); font-weight:500; padding:4px 6px; border-bottom:1px solid var(--borda); }
+  .tabela td { padding:4px 6px; border-bottom:1px solid #ffffff08; }
+  .tabela input[type=number] { width:84px; }
+  .tabela select, .tabela input[type=text] { width:100%; }
+  .tabela tr.atual td { background:#6516BD33; }
+  .tabela th { font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  .tabela td { font-variant-numeric:tabular-nums; }
+  /* elementos do manual: tarja, ×4 em menta, barra de progresso, marcos */
+  .tarja { display:inline-block; background:var(--menta); color:var(--roxo); font:800 10px/1 'SID Texto','Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; padding:4px 6px; }
+  .x4 { color:var(--menta); font-weight:800; }
+  .caixa .pilula { display:inline-block; min-width:38px; text-align:center; padding:2px 8px; border-radius:999px; font-weight:800; font-size:11px; }
+  h3.sub { margin:16px 0 8px; font:900 18px/.95 var(--display); text-transform:uppercase; color:var(--texto); }
+  .marcos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+  .marco { display:grid; gap:6px; align-content:start; background:var(--card); border:1px solid var(--borda); border-radius:8px; padding:10px; }
+  .marco .tarja { justify-self:start; }
+  .marco b { font:900 22px/1 var(--display); }
+  .progresso { display:flex; gap:3px; } .progresso i { height:4px; flex:1; background:#4A4357; } .progresso i.ok { background:var(--menta); }
+  .v { display:inline-block; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.3px; }
+  .v.excepcional { background:#ffd34d; color:#3b2400; } .v.otimo { background:#2fbf6b; color:#062814; } .v.bom { background:#1f7a45; color:#d7ffe6; }
+  .v.justo { background:#3a3550; color:#d9d4ef; } .v.caro { background:#7a2a36; color:#ffd9de; }
+</style>
+</head>
+<body>
+<div id="barra">
+  <div class="grupo" id="layouts" title="Como as contas aparecem na janela">
+    <button data-layout="grade" title="Grade 2×2">▦ <span class="longo">Grade 2×2</span></button>
+    <button data-layout="colunas" title="Todas lado a lado">▥ <span class="longo">Colunas</span></button>
+    <button data-layout="foco" title="Só a conta selecionada (as outras seguem rodando)">◻ <span class="longo">Foco</span></button>
+  </div>
+  <div id="contas"></div>
+  <div class="grupo"><button data-g="eco" title="O que você clica numa conta se repete nas outras abertas">Eco</button></div>
+  <div class="grupo" id="zoom" title="Zoom da página do jogo em todas as contas">
+    <button data-zoom="-10">−</button><span id="zoom-v">100%</span><button data-zoom="10">+</button>
+  </div>
+  <div class="sep"></div>
+  <div id="ferramentas">
+    <button data-g="lives" id="bt-lives" title="Painel multistream: troca a tela das contas pelas lives">📺 <span class="longo">Lives</span></button>
+    <button id="bt-hunt" title="Hunts: as melhores para XP, ouro e shiny em cada conta, com troca automática">🗺 <span class="longo">Hunts</span></button>
+    <button data-g="ultra" title="Liga o Modo ULTRA Economia do jogo em todas as contas">ULTRA</button>
+    <button data-g="reduzir" title="Desliga as animações contínuas do jogo"><span class="longo">Menos </span>anim.</button>
+    <button id="bt-pro" title="Mercado: etiquetas em cada anúncio; o Radar completo é da edição Pro" style="display:none">🛒 <span class="longo">Mercado</span></button>
+    <button id="bt-config" title="Ordem das contas e outras opções">⚙</button>
+  </div>
+</div>
+<div id="status"></div>
+<div id="aviso"></div>
+<div id="modal"></div>
+
+<script>
+const post = (o) => window.chrome.webview.postMessage(JSON.stringify(o));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = (n) => {
+  const v = Number(n) || 0;
+  if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(2).replace('.', ',') + 'B';
+  if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(2).replace('.', ',') + 'M';
+  if (Math.abs(v) >= 1e4) return (v / 1e3).toFixed(1).replace('.', ',') + 'K';
+  return Math.round(v).toLocaleString('pt-BR');
+};
+const inteiro = (n) => Math.round(Number(n) || 0).toLocaleString('pt-BR');
+const duracao = (ms) => {
+  const m = Math.floor(ms / 60000);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+};
+
+let E = { contas: [], eco: false, ultra: false, reduzir: false, foco: -1, layout: 'grade', sel: 0, zoom: 100 };
+const notas = {};
+
+let redesenharLive = -1;
+window.pimAtualizar = (estado) => {
+  E = estado; pintar();
+  if (redesenharLive >= 0 && $('#modal').classList.contains('on') && $('#modal [data-tela-live]')) {
+    const c = E.contas.find((x) => x.i === redesenharLive); redesenharLive = -1;
+    if (c) telaLive(c, true);
+  }
+  if ($('#modal [data-tela-celular]')) pintarCelular();
+  if ($('#modal [data-tela-hunts]')) pintarHunts();
+};
+let avisoTimer = 0;
+window.pimAviso = (texto) => {
+  const el = $('#aviso'); el.textContent = texto; el.title = texto; el.classList.add('on');
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(() => el.classList.remove('on'), 8000);
+};
+window.pimNota = (i, texto) => {
+  notas[i] = { texto, ate: Date.now() + 4000 };
+  pintar();
+  setTimeout(pintar, 4100);
+};
+
+function statusConta(c) {
+  if (!c.ligada) return { cls: 'off', txt: 'desligada' };
+  const r = c.rel;
+  if (!r) return { cls: 'av', txt: 'carregando…' };
+  if (r.login) return { cls: 'av', txt: 'faça login' };
+  if (!r.conectado) return { cls: 'av', txt: 'conectando…' };
+  return { cls: 'ok', txt: '' };
+}
+function textoRecompra(c) {
+  const r = c.rel?.recompra;
+  if (!c.recompraCfg?.on) return '';
+  if (!r?.configurada) return 'recompra: aguardando';
+  if (r.pausada) return 'recompra: pausada';
+  return 'recompra ✓';
+}
+const principal = () => E.contas?.find((x) => x.i === (E.principal ?? 0));
+
+// troca o HTML de um elemento só se mudou (cada troca recria os filhos)
+function trocarHtml(el, html) { if (el.__html !== html) { el.innerHTML = html; el.__html = html; } }
+function classe(el, nome, on) { if (el.classList.contains(nome) !== !!on) el.classList.toggle(nome, !!on); }
+
+function pintar() {
+  for (const b of document.querySelectorAll('[data-g]')) classe(b, 'on', !!E[b.dataset.g]);
+  for (const b of document.querySelectorAll('[data-layout]')) classe(b, 'on', (E.layout || 'grade') === b.dataset.layout);
+  const zv = $('#zoom-v'); const zt = `${E.zoom || 100}%`; if (zv.textContent !== zt) zv.textContent = zt;
+  const bl = $('#bt-lives');
+  trocarHtml(bl, E.lives ? '← <span class="longo">Contas</span>' : `📺 <span class="longo">Lives</span>${E.quadrosLives ? ` ${E.quadrosLives}` : ''}`);
+  const bp = $('#bt-pro'); const vp = E.gratis ? '' : 'none'; if (bp.style.display !== vp) bp.style.display = vp;
+  classe($('#bt-hunt'), 'on', (E.hunts || []).some((h) => h.auto && h.objetivo));
+
+  const host = $('#contas');
+  const ordenadas = [...E.contas].sort((a, b) => a.ordem - b.ordem);
+  // Atualiza só o que mudou em cada aba: recriar os botões a cada atualização engolia cliques e piscava.
+  ordenadas.forEach((c, pos) => {
+    const p = partesDaAba(c);
+    let card = host.querySelector(`:scope > .card[data-i="${c.i}"]`);
+    if (!card) {
+      card = document.createElement('div');
+      card.dataset.i = c.i;
+      card.innerHTML = '<div class="corpo" data-acao="selecionar"></div><div class="bts"></div><div class="nota-host"></div>';
+    }
+    if (host.children[pos] !== card) host.insertBefore(card, host.children[pos] || null);
+    if (card.className !== p.classe) card.className = p.classe;
+    const corpo = card.querySelector('.corpo'), bts = card.querySelector('.bts'), nota = card.querySelector('.nota-host');
+    if (corpo.title !== p.dica) corpo.title = p.dica;
+    trocarHtml(corpo, p.corpo);
+    trocarHtml(bts, p.bts);
+    trocarHtml(nota, p.nota);
+  });
+  trocarHtml($('#status'), htmlStatus());
+}
+
+function partesDaAba(c) {
+  const st = statusConta(c);
+  const r = c.rel || {};
+  let meio = '';
+  if (st.txt) meio = `<span class="estado">${esc(st.txt)}</span>`;
+  else {
+    if (r.ouro != null) meio += `<span class="chip ouro" title="Ouro">● ${num(r.ouro)}</span>`;
+    if (r.xpH != null) meio += `<span class="chip xp ${r.xpMedindo ? 'medindo' : ''}" title="XP do treinador por hora nesta sessão${r.xpMedindo ? ' (ainda medindo)' : ''}">▲ ${num(r.xpH)}/h</span>`;
+    if (c.mudo) meio += '<span class="estado">🔇</span>';
+  }
+  const nota = notas[c.i] && notas[c.i].ate > Date.now() ? `<div class="nota">${esc(notas[c.i].texto)}</div>` : '';
+  const sel = (E.sel ?? 0) === c.i;
+  return {
+    classe: `card ${sel ? 'sel' : ''} ${c.aberta ? '' : 'escondida'} ${c.ligada ? '' : 'off'} ${E.foco === c.i ? 'foco' : ''}`.replace(/\s+/g, ' ').trim(),
+    dica: `${c.nome}${r.nick && r.nick !== c.nome ? ` (${r.nick})` : ''} — clique para selecionar${c.aberta ? '' : ' · escondida (rodando em segundo plano)'}`,
+    corpo: `<span class="bola ${st.cls}"></span><span class="nome">${esc(c.nome)}</span>${meio}`,
+    bts: `<button data-acao="alternar" title="${c.aberta ? 'Esconder (continua rodando)' : 'Mostrar'}">${c.aberta ? '👁' : '◌'}</button>
+      <button data-acao="mudo" title="${c.mudo ? 'Ligar o som' : 'Silenciar'}">${c.mudo ? '🔇' : '🔊'}</button>
+      <button data-acao="menu" title="Mais opções">⋯</button>`,
+    nota,
+  };
+}
+
+// linha 2: tudo da conta selecionada + o Radar
+function htmlStatus() {
+  const c = E.contas?.find((x) => x.i === (E.sel ?? 0)) || E.contas?.[0];
+  if (!c) return '';
+  const st = statusConta(c);
+  const r = c.rel || {};
+  const partes = [`<span class="item titulo"><span class="bola ${st.cls}"></span>${esc(c.nome)}</span>`];
+  if (r.nick && r.nick !== c.nome) partes.push(`<span class="seco">${esc(r.nick)}</span>`);
+  if (st.txt) partes.push(`<span class="seco">${esc(st.txt)}</span>`);
+  else {
+    if (c.inicioMs) partes.push(`<span class="seco">rodando há ${duracao(Date.now() - c.inicioMs)}</span>`);
+    if (r.ouro != null) partes.push(`<span class="item ouro">● ${inteiro(r.ouro)}</span>`);
+    if (r.xpH != null) partes.push(`<span class="item xp">▲ ${num(r.xpH)}/h${r.xpMedindo ? ' <span class="seco">(medindo)</span>' : ''}</span>`);
+    if (r.nivel) partes.push(`<span class="seco">Nv ${inteiro(r.nivel)}</span>`);
+    const rc = textoRecompra(c); if (rc) partes.push(`<span class="seco">♻ ${esc(rc)}</span>`);
+    const lvs = [c.live?.twitch, c.live?.kick, c.live?.kick2].filter(Boolean);
+    if (lvs.length) partes.push(`<span class="seco">📺 ${esc(lvs.join(' / '))}</span>`);
+  }
+  if (!c.aberta) partes.push('<span class="seco">◌ escondida</span>');
+  const dir = [];
+  if (c.i === (E.principal ?? 0)) dir.push(`<span class="pilula ${c.live?.twitch || c.live?.kick || c.live?.kick2 ? 'vivo' : ''}" data-abrir="live" title="Escolher as lives desta conta">📺 Lives da conta</span>`);
+  if (E.memoriaMB) {
+    const gb = E.memoriaMB / 1024;
+    const alto = E.memoriaMB > 8192;
+    dir.push(`<span class="pilula ${alto ? 'alerta' : ''}" title="Memória usada pelo programa (programa + navegadores das contas e lives)${alto ? '. Está alta: desligar contas ou lives que não está usando libera memória.' : ''}">🧠 ${gb >= 1 ? `${gb.toFixed(1).replace('.', ',')} GB` : `${E.memoriaMB} MB`}</span>`);
+  }
+  return `${partes.join('<span class="seco">·</span>')}<span class="dir">${dir.join('')}</span>`;
+}
+
+$('#contas').addEventListener('click', (e) => {
+  const card = e.target.closest('.card'); if (!card) return;
+  const i = Number(card.dataset.i);
+  const acao = e.target.closest('[data-acao]')?.dataset.acao;
+  const c = E.contas.find((x) => x.i === i);
+  if (acao === 'selecionar') post({ cmd: 'selecionar', i });
+  else if (acao === 'alternar') post({ cmd: 'alternar', i });
+  else if (acao === 'mudo') post({ cmd: 'mudo', i, on: !c.mudo });
+  else if (acao === 'menu') abrirMenu(c);
+});
+$('#contas').addEventListener('dblclick', (e) => {
+  const card = e.target.closest('.card'); if (!card || e.target.closest('.bts')) return;
+  post({ cmd: 'foco', i: Number(card.dataset.i) }); // duplo clique: foco direto nesta conta
+});
+for (const b of document.querySelectorAll('[data-g]')) b.onclick = () => post({ cmd: b.dataset.g, on: !E[b.dataset.g] });
+for (const b of document.querySelectorAll('[data-layout]')) b.onclick = () => post({ cmd: 'layout', nome: b.dataset.layout });
+for (const b of document.querySelectorAll('[data-zoom]')) b.onclick = () => post({ cmd: 'zoom', valor: Math.min(200, Math.max(50, (E.zoom || 100) + Number(b.dataset.zoom))) });
+$('#status').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-abrir]')?.dataset.abrir;
+  if (a === 'live') { const c = E.contas.find((x) => x.i === (E.principal ?? 0)); if (c) telaLive(c); }
+});
+$('#bt-config').onclick = () => telaConfig();
+
+// ─────────── opções da conta ───────────
+function abrirMenu(c) {
+  abrirModal(`<h2>${esc(c.nome)}</h2>
+    <div style="display:grid;gap:8px">
+      <button data-m="renomear">Renomear…</button>
+      <button data-m="recompra">Recompra…</button>
+      ${c.i === (E.principal ?? 0) ? '<button data-m="lives">Lives desta conta…</button>' : ''}
+      <button data-m="recarregar" ${c.ligada ? '' : 'disabled'}>Recarregar a página do jogo</button>
+      <button data-m="desligar">${c.ligada ? 'Desligar a conta (fecha e libera memória)' : 'Ligar a conta'}</button>
+    </div>
+    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => {
+    $('#m-fechar', m).onclick = fecharModal;
+    m.querySelector('.caixa').onclick = (e) => {
+      const o = e.target.closest('[data-m]')?.dataset.m; if (!o) return;
+      if (o === 'renomear') telaRenomear(c);
+      else if (o === 'recompra') telaRecompra(c);
+      else if (o === 'lives') telaLive(c);
+      else { fecharModal(); post(o === 'recarregar' ? { cmd: 'recarregar', i: c.i } : { cmd: 'ligar', i: c.i, on: !c.ligada }); }
+    };
+  });
+}
+function telaConfig() {
+  abrirModal(`<h2>⚙ Opções</h2>
+    <div style="display:grid;gap:8px">
+      <button data-m="ordem">Ordem das contas…</button>
+      <button data-m="celular">📱 Celular…</button>
+    </div>
+    <div class="dica" style="margin-top:10px">Duplo clique numa aba de conta: Foco direto nela. Passe o mouse na aba para esconder, silenciar ou ver mais opções.</div>
+    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => {
+    $('#m-fechar', m).onclick = fecharModal;
+    m.querySelector('.caixa').onclick = (e) => {
+      const o = e.target.closest('[data-m]')?.dataset.m;
+      if (o === 'ordem') telaOrdem(); else if (o === 'celular') telaCelular();
+    };
+  });
+}
+
+// ─────────── 🛒 Mercado na edição gratuita: o que o Pro tem e como conseguir ───────────
+function telaPro() {
+  abrirModal(`<h2>🛒 Mercado</h2>
+    <div class="dica" style="font-size:13px;color:var(--texto)">Nesta edição, cada anúncio de pokémon do Mercado da Comunidade ganha uma <b>etiqueta com o veredito do preço</b>, comparando com as vendas parecidas da Tabela de preços do jogo:</div>
+    <div style="margin:8px 0"><span class="v excepcional">EXCEPCIONAL</span> <span class="v otimo">ÓTIMO</span> <span class="v bom">BOM</span> <span class="v justo">JUSTO</span> <span class="v caro">CARO</span></div>
+    <fieldset><legend>No SID Multideck Pro, o Radar de Mercado completo</legend>
+      <ul style="margin:4px 0 4px 18px;padding:0;line-height:1.6">
+        <li>Quanto o pokémon vale, a faixa de preço e quantas vendas confirmam, na etiqueta e na ficha</li>
+        <li>Três preços prontos na hora de anunciar (vender rápido, mercado, esperar), com o que você recebe</li>
+        <li>Vigia os anúncios novos e avisa no canto da tela, por cima de tudo</li>
+        <li>Painel com as melhores ofertas do momento</li>
+        <li>Alertas sob medida (espécie, nota, preço, shiny, potência) e alerta de preço de itens</li>
+        <li>Compra automática por regra, com limites por dia e botão de travar</li>
+        <li>Botões do Radar também no app do celular</li>
+      </ul>
+    </fieldset>
+    <fieldset><legend>Quero o Pro</legend>
+      <div>Fale comigo no Discord: <b style="user-select:all">.mikedev</b> <button id="pro-copiar">📋 Copiar</button> <span id="pro-copiado" class="dica"></span></div>
+    </fieldset>
+    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => {
+    $('#m-fechar', m).onclick = fecharModal;
+    $('#pro-copiar', m).onclick = () => {
+      let ok = false;
+      try { navigator.clipboard.writeText('.mikedev'); ok = true; } catch { }
+      $('#pro-copiado', m).textContent = ok ? 'copiado!' : 'não deu para copiar';
+    };
+  });
+}
+$('#bt-pro').onclick = () => telaPro();
+
+// ─────────── 🗺 Hunts ───────────
+// Ranking das hunts liberadas de cada conta (estimativa do Hunt Analyser do jogo + o que a conta mediu).
+let huntsConta = null, huntsObj = null;
+const OBJ = { xp: 'XP', ouro: 'Ouro', shiny: 'Shiny' };
+const fmtSeg = (s) => (s == null ? '—' : s >= 60 ? `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2, '0')}` : `${s.toFixed(s < 10 ? 1 : 0).replace('.', ',')} s`);
+const RISCO = { baixo: ['baixo', '#1f7a45'], medio: ['médio', '#8a6d1a'], alto: ['alto', '#7a2a36'] };
+const DE_ONDE = { medido: 'medido nesta conta', estimado: 'estimado pelo Hunt Analyser do jogo', tipos: 'pelos tipos: o quanto os selvagens batem no seu ativo' };
+function chipRisco(x) {
+  const r = RISCO[x.risco]; if (!r) return '<span class="dica">—</span>';
+  const mortes = x.mortesH != null ? ` · ${String(x.mortesH).replace('.', ',')} mortes/h` : '';
+  return `<span class="pilula" style="background:${r[1]};color:#fff" title="${esc(DE_ONDE[x.riscoFonte] || '')}${mortes}">${r[0]}</span>`;
+}
+const fmtN = (n) => (n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : Math.round(n).toLocaleString('pt-BR'));
+function telaHunts() {
+  if (huntsConta == null) huntsConta = E.sel ?? 0;
+  abrirModal(`<div data-tela-hunts></div><h2>🗺 Hunts</h2><div id="hu-corpo"></div>
+    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => {
+    $('#m-fechar', m).onclick = fecharModal;
+    post({ cmd: 'huntsAtualizar', i: huntsConta });
+    const cx = m.querySelector('.caixa');
+    cx.addEventListener('click', (e) => {
+      const ab = e.target.closest('[data-hu-conta]');
+      if (ab) { huntsConta = Number(ab.dataset.huConta); huntsObj = null; post({ cmd: 'huntsAtualizar', i: huntsConta }); return pintarHunts(); }
+      const ob = e.target.closest('[data-hu-ver]');
+      if (ob) { huntsObj = ob.dataset.huVer; return pintarHunts(); }
+      const ir = e.target.closest('[data-hu-ir]');
+      if (ir) { post({ cmd: 'huntsIr', i: huntsConta, canal: ir.dataset.huIr }); ir.disabled = true; ir.textContent = 'indo…'; }
+    });
+    cx.addEventListener('change', (e) => {
+      if (e.target.id === 'hu-obj') post({ cmd: 'huntsObjetivo', i: huntsConta, nome: e.target.value });
+      if (e.target.id === 'hu-auto') post({ cmd: 'huntsAuto', i: huntsConta, on: e.target.checked });
+    });
+    pintarHunts();
+  }, true);
+}
+// Colunas de cada lista quando o motor do Pro manda os números (na ordem pedida para cada objetivo).
+const fmtPct = (v, casas = 2) => (v == null ? '—' : v.toFixed(v >= 10 ? 0 : casas).replace('.', ',') + '%');
+const fmtHoras = (h) => (h == null ? '—' : h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${h.toFixed(h < 10 ? 1 : 0).replace('.', ',')} h` : h < 24 * 60 ? `${Math.round(h / 24)} dias` : `${(h / 24 / 30).toFixed(1).replace('.', ',')} meses`);
+function chipRiscoPct(x) {
+  if (x.riscoPct == null) return chipRisco(x);
+  const r = RISCO[x.risco] || RISCO.baixo;
+  return `<span class="pilula" style="background:${r[1]};color:#fff" title="Chance estimada de o ativo cair enquanto derruba um selvagem (${esc(DE_ONDE[x.riscoFonte] || 'modelo do Multideck: dano que ele leva × tempo para matar')})">${x.riscoPct}%</span>`;
+}
+const COLS = {
+  xp: [['Abates/h', (x) => fmtN(x.abatesH)], ['XP/h', (x) => fmtN(x.xpH)], ['Matar', (x) => fmtSeg(x.segMatar)], ['Risco', chipRiscoPct], ['Ouro/h', (x) => fmtN(x.ouroH)]],
+  ouro: [['Ouro/h', (x) => fmtN(x.ouroH)], ['Abates/h', (x) => fmtN(x.abatesH)], ['XP/h', (x) => fmtN(x.xpH)], ['Matar', (x) => fmtSeg(x.segMatar)], ['Risco', chipRiscoPct]],
+  shiny: [['Abates/h', (x) => fmtN(x.abatesH)], ['Captura', (x) => fmtPct(x.capturaPct)], ['Shiny', (x) => (x.shinyPct ? `1 em ${fmtN(100 / x.shinyPct)}` : '—')],
+    ['Aparece em', (x) => fmtHoras(x.horasShiny)], ['Captura em', (x) => fmtHoras(x.horasShinyCap)], ['XP/h', (x) => fmtN(x.xpH)]],
+  x4: [['×4 em', (x) => `<span class="x4">${esc((x.x4 || []).join(', '))}</span> <span class="dica">${x.pctX4 ?? 0}% do spawn</span>`], ['XP/h', (x) => fmtN(x.xpH)],
+    ['Abates/h', (x) => fmtN(x.abatesH)], ['Matar', (x) => fmtSeg(x.segMatar)], ['Risco', chipRiscoPct]],
+};
+const VER = { xp: 'XP', ouro: 'Ouro', shiny: 'Shiny', x4: '×4' };
+const DICA_PRO = '<div class="dica">No <b>SID Multideck Pro</b> o /hunt lê o seu pokémon ativo e mostra o tempo para matar, o % de risco, as hunts ×4, a chance de capturar shiny e quanto falta para +100, +500 e +1.000 níveis.</div>';
+function pintarMarcos(h) {
+  if (!h.marcos?.length) return '';
+  const caixa = (m) => {
+    const prog = h.ativoNivel && m.nivel ? Math.max(0, Math.min(1, 1 - (m.nivel - h.ativoNivel) / m.mais)) : 0;
+    return `<div class="marco"><span class="tarja">+${fmtN(m.mais)} níveis</span><b>Nv ${fmtN(m.nivel)}</b>
+      <div class="progresso">${[0, 1, 2, 3, 4].map((k) => `<i class="${prog > k / 5 ? 'ok' : ''}"></i>`).join('')}</div>
+      <span class="dica">${m.horas == null ? 'fora do alcance das hunts liberadas' : `≈ ${fmtHoras(m.horas)} de hunt`}${m.hunts?.length ? ` · ${esc(m.hunts.slice(0, 3).join(' → '))}` : ''}</span></div>`;
+  };
+  return `<h3 class="sub">Próximos marcos do ${esc(h.ativo || 'ativo')}</h3><div class="marcos">${h.marcos.map(caixa).join('')}</div>
+    <div class="dica">Simula a subida indo sempre para a melhor hunt de XP liberada e sem risco alto; o treinador sobe junto e destrava hunts novas no caminho. Com os boosts de agora.</div>`;
+}
+function pintarHunts() {
+  const el = $('#hu-corpo'); if (!el) return;
+  if (document.activeElement?.id === 'hu-obj') return;
+  const h = (E.hunts || []).find((x) => x.i === huntsConta) || { top: {} };
+  const vistas = h.motor ? VER : OBJ;
+  const ver = vistas[huntsObj] ? huntsObj : (h.objetivo || 'xp');
+  const nomeAtual = h.atualInfo?.nome || h.atual || '—';
+  const abas = [...E.contas].sort((a, b) => a.ordem - b.ordem).map((c) => `<button data-hu-conta="${c.i}" class="${c.i === huntsConta ? 'on' : ''}">${esc(c.nome)}</button>`).join('');
+  const sub = (x) => `<b>${esc(x.nome)}</b>${(x.pctX4 ?? 0) > 0 && ver !== 'x4' ? ' <span class="x4">×4</span>' : ''}<div class="dica">${esc(x.regiao || '')} · nv ${x.nivel}${x.medido ? ` · medido ${x.minutos} min` : ' · estimado'}</div>`;
+  const irBt = (x) => (x.slug === h.atual ? '<span class="dica">atual</span>' : `<button data-hu-ir="${esc(x.slug)}">Ir</button>`);
+  let tabela;
+  if (h.motor) {
+    const cols = COLS[ver];
+    tabela = `<table class="tabela"><tr><th>#</th><th>Hunt</th>${cols.map((c) => `<th>${c[0]}</th>`).join('')}<th></th></tr>${(h.top?.[ver] || []).map((x, k) =>
+      `<tr class="${x.slug === h.atual ? 'atual' : ''}"><td>${k + 1}</td><td>${sub(x)}</td>${cols.map((c) => `<td>${c[1](x)}</td>`).join('')}<td>${irBt(x)}</td></tr>`).join('')}</table>
+      ${!(h.top?.[ver] || []).length ? `<div class="dica">${ver === 'x4' ? 'Nenhuma hunt liberada tem selvagem fraco ×4 aos golpes do seu ativo.' : 'Nada para mostrar ainda.'}</div>` : ''}
+      <div class="dica">Matar = tempo médio para o ativo derrubar um selvagem (golpes, STAB, tipos amplificados da hunt, HP ×5 do selvagem). Abates, XP e ouro saem do Hunt Analyser do jogo com esse tempo; o que a conta mediu (3+ min) vale mais. Risco = chance de o ativo cair: medida (10+ min) ou estimada pelo dano que ele leva. Shiny: 1 arremesso por corpo, 1 em 24.000 com os seus boosts, Beast Ball.</div>`;
+  } else {
+    tabela = `<table class="tabela"><tr><th>#</th><th>Hunt</th><th>XP/h</th><th>Ouro/h</th><th>Abates/h</th><th>Abate</th><th>Risco</th><th>✨</th><th></th></tr>${(h.top?.[ver] || []).map((x, k) => `<tr class="${x.slug === h.atual ? 'atual' : ''}">
+      <td>${k + 1}</td><td>${sub(x)}</td><td>${fmtN(x.xpH)}</td><td>${fmtN(x.ouroH)}</td><td>${fmtN(x.abatesH)}</td><td>${fmtSeg(x.segAbate)}</td>
+      <td>${chipRisco(x)}</td><td>${x.shinies || ''}</td><td>${irBt(x)}</td></tr>`).join('')}</table>
+      <div class="dica">Estimado = Hunt Analyser do jogo, com o pokémon ativo e os boosts da conta. Medido = o que esta conta fez de verdade lá (3+ min). Abate = tempo médio de um abate ao próximo. Risco = mortes por hora medidas (10+ min) ou estimadas; passe o mouse para ver a origem.</div>${DICA_PRO}`;
+  }
+  el.innerHTML = `<div class="abas">${abas}</div>
+    <div class="dica">Agora: <b>${esc(nomeAtual)}</b>${h.ativo ? ` · ativo: <b>${esc(h.ativo)}</b>${h.ativoNivel ? ` nv ${fmtN(h.ativoNivel)}` : ''}` : ''}${h.nivel ? ` · treinador nv ${fmtN(h.nivel)}` : ''}</div>
+    <fieldset><legend>Automático</legend>
+      <label>Perseguir <select id="hu-obj"><option value="">nada (só mostrar)</option>${Object.entries(OBJ).map(([v, t]) => `<option value="${v}" ${h.objetivo === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label><input type="checkbox" class="tg" id="hu-auto" ${h.auto ? 'checked' : ''} ${h.objetivo ? '' : 'disabled'}> Trocar sozinho para a melhor hunt</label>
+      <div class="dica">Troca quando outra hunt rende pelo menos 10% a mais, no máximo a cada 15 min. ${h.motor ? 'Shiny = menos tempo até capturar um shiny.' : 'Shiny = mais encontros por hora (mais chances), desempatando pelos shinies que a conta já pegou ali.'} Hunt com risco de morte alto nunca é escolhida sozinha (e, se a conta estiver numa, sai dela).</div>
+    </fieldset>
+    <div class="abas">${Object.entries(vistas).map(([v, t]) => `<button data-hu-ver="${v}" class="${v === ver ? 'on' : ''}">Melhores em ${t}</button>`).join('')}</div>
+    ${h.tem ? tabela : '<div class="dica">Esperando a conta mandar as hunts (até 1 minuto depois de conectar).</div>'}
+    ${pintarMarcos(h)}`;
+}
+$('#bt-hunt').onclick = () => telaHunts();
+
+// ─────────── 📱 Celular (app Android) ───────────
+// O programa abre um canal que só aceita o próprio PC e o Tailscale; o app pareia com o código de 6 dígitos.
+function telaCelular() {
+  abrirModal(`<div data-tela-celular></div><h2>📱 Celular</h2><div id="cel-corpo"></div>
+    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => {
+    $('#m-fechar', m).onclick = fecharModal;
+    pintarCelular();
+    m.querySelector('.caixa').addEventListener('click', (e) => {
+      const a = e.target.closest('[data-cel]')?.dataset.cel; if (!a) return;
+      if (a === 'pin') post({ cmd: 'celular', acao: 'pin' });
+      else if (a === 'revogar') post({ cmd: 'celular', acao: 'revogar' });
+      else if (a === 'porta') { const v = Number($('#cel-porta').value); if (v >= 1024 && v <= 65535) post({ cmd: 'celular', acao: 'porta', valor: v }); }
+    });
+    m.querySelector('.caixa').addEventListener('change', (e) => {
+      if (e.target.id === 'cel-ligar') post({ cmd: 'celular', acao: 'ligar', on: e.target.checked });
+      if (e.target.id === 'cel-lan') post({ cmd: 'celular', acao: 'lan', on: e.target.checked });
+    });
+  });
+}
+function pintarCelular() {
+  const el = $('#cel-corpo'); if (!el) return;
+  const c = E.celular || {};
+  if (document.activeElement?.id === 'cel-porta') return;
+  const min = c.pinAte ? Math.max(0, Math.round((c.pinAte - Date.now()) / 60000)) : 0;
+  const enderecos = [...(c.tailscale || []), ...(c.lan ? c.rede || [] : [])];
+  el.innerHTML = `
+    <label><input type="checkbox" class="tg" id="cel-ligar" ${c.ligado ? 'checked' : ''}> Deixar o app do celular controlar este PC</label>
+    ${c.erro ? `<div class="dica" style="color:#ffb4c0">⚠ ${esc(c.erro)}</div>` : ''}
+    ${c.ligado ? `
+    <fieldset><legend>Parear um celular</legend>
+      ${c.pin ? `<div style="font:700 30px/1.2 Consolas, monospace; letter-spacing:6px; color:#fff" id="cel-pin">${esc(c.pin)}</div><div class="dica">Vale por ${min} min e para um celular só.</div>`
+        : '<div class="dica">Nenhum código ativo.</div>'}
+      <button data-cel="pin" style="margin-top:6px">Gerar novo código</button>
+      <div class="dica" style="margin-top:8px">No app, informe o endereço abaixo e o código.</div>
+      ${enderecos.length ? enderecos.map((x) => `<div style="font-family:Consolas, monospace; user-select:all">${esc(x)}</div>`).join('')
+        : '<div class="dica" style="color:#fcd34d">Tailscale não encontrado neste PC: instale em tailscale.com/download e entre com a mesma conta do celular.</div>'}
+    </fieldset>
+    <fieldset><legend>Celulares pareados</legend>
+      ${(c.aparelhos || []).length ? c.aparelhos.map((a) => `<div>📱 ${esc(a.nome)} <span class="dica">desde ${esc(a.desde)}</span></div>`).join('') + '<button data-cel="revogar" style="margin-top:6px">Desconectar todos</button>' : '<div class="dica">Nenhum ainda.</div>'}
+    </fieldset>
+    <fieldset><legend>Rede</legend>
+      <label><input type="checkbox" class="tg" id="cel-lan" ${c.lan ? 'checked' : ''}> Aceitar também a rede local (Wi-Fi de casa, sem Tailscale)</label>
+      <label>Porta <input type="number" id="cel-porta" value="${c.porta || 8787}" min="1024" max="65535"> <button data-cel="porta">Usar</button></label>
+      <div class="dica">Por segurança, só o próprio PC e o Tailscale (rede privada sua, funciona em dados móveis e em qualquer Wi-Fi) entram. Na primeira vez o Windows pergunta se libera o programa no firewall: permita em redes privadas.</div>
+    </fieldset>` : '<div class="dica">Desligado: nenhuma porta aberta neste PC.</div>'}`;
+}
+
+// ─────────── telas ───────────
+function abrirModal(html, aoMontar, larga = false) {
+  post({ cmd: 'modal', on: true });
+  const m = $('#modal');
+  m.innerHTML = `<div class="caixa${larga ? ' larga' : ''}">${html}</div>`;
+  m.classList.add('on');
+  aoMontar?.(m);
+  vigiarCaixa();
+}
+// Manda ao programa onde a caixa está (pixels físicos), para ele recortar a barra só nela.
+let ultimaCaixa = '';
+const obsCaixa = new ResizeObserver(() => mandarCaixa());
+function mandarCaixa() {
+  const c = $('#modal.on .caixa'); if (!c) return;
+  const r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+  const v = [Math.floor(r.left * k), Math.floor(r.top * k), Math.ceil(r.width * k), Math.ceil(r.height * k)];
+  const j = v.join(); if (j === ultimaCaixa) return;
+  ultimaCaixa = j; post({ cmd: 'modalCaixa', ordem: v });
+}
+function vigiarCaixa() {
+  obsCaixa.disconnect(); ultimaCaixa = '';
+  const c = $('#modal .caixa'); if (c) obsCaixa.observe(c);
+  requestAnimationFrame(mandarCaixa);
+}
+window.addEventListener('resize', () => { ultimaCaixa = ''; mandarCaixa(); });
+$('#modal').addEventListener('scroll', mandarCaixa);
+function fecharModal() {
+  obsCaixa.disconnect(); ultimaCaixa = '';
+  $('#modal').classList.remove('on');
+  $('#modal').innerHTML = '';
+  post({ cmd: 'modal', on: false });
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#modal').classList.contains('on')) fecharModal(); });
+
+
+
+function telaRenomear(c) {
+  abrirModal(`<h2>Renomear conta</h2>
+    <label>Nome <input type="text" id="r-nome" maxlength="24" value="${esc(c.nome)}" style="flex:1"></label>
+    <div class="rodape"><button id="r-canc">Cancelar</button><button class="on" id="r-ok">Salvar</button></div>`, (m) => {
+    const inp = $('#r-nome', m); inp.focus(); inp.select();
+    const ok = () => { const n = inp.value.trim(); if (n) post({ cmd: 'renomear', i: c.i, nome: n }); fecharModal(); };
+    $('#r-ok', m).onclick = ok; $('#r-canc', m).onclick = fecharModal;
+    inp.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+  });
+}
+
+function telaOrdem() {
+  let ordem = [...E.contas].sort((a, b) => a.ordem - b.ordem).map((c) => c.i);
+  const lista = () => ordem.map((i, k) => {
+    const c = E.contas.find((x) => x.i === i);
+    return `<div class="ordem-item"><span>${k + 1}. ${esc(c.nome)}</span>
+      <button data-sobe="${k}" ${k === 0 ? 'disabled' : ''}>↑</button><button data-desce="${k}" ${k === ordem.length - 1 ? 'disabled' : ''}>↓</button></div>`;
+  }).join('');
+  abrirModal(`<h2>Ordem das contas</h2><div class="dica">A ordem vale para a barra e para a grade de painéis.</div><div id="o-lista">${lista()}</div>
+    <div class="rodape"><button id="o-canc">Cancelar</button><button class="on" id="o-ok">Salvar</button></div>`, (m) => {
+    $('#o-lista', m).onclick = (e) => {
+      const s = e.target.dataset.sobe, d = e.target.dataset.desce;
+      if (s != null) { const k = +s; [ordem[k - 1], ordem[k]] = [ordem[k], ordem[k - 1]]; }
+      else if (d != null) { const k = +d; [ordem[k + 1], ordem[k]] = [ordem[k], ordem[k + 1]]; }
+      else return;
+      $('#o-lista', m).innerHTML = lista();
+    };
+    $('#o-canc', m).onclick = fecharModal;
+    $('#o-ok', m).onclick = () => { post({ cmd: 'ordem', ordem }); fecharModal(); };
+  });
+}
+
+function telaLive(c, redesenho) {
+  const lv = c.rel?.lives || {};
+  const atual = c.live || {};
+  const vaga = (k, rotulo, site) => {
+    const x = lv[site];
+    const escolhido = atual[k] || '';
+    const outraKick = site === 'kick' ? (atual[k === 'kick' ? 'kick2' : 'kick'] || '').toLowerCase() : '';
+    const status = k === 'kick2' ? '<div class="dica">Usa o mesmo login da Kick acima.</div>'
+      : !x ? '<div class="dica">Abra e conecte a conta para ver o vínculo e quem está ao vivo.</div>'
+      : `<div>${x.vinculado ? `Vinculada no jogo${x.login ? ` como <b>${esc(x.login)}</b>` : ''}` : `<span style="color:#f0b23a">Ainda não vinculada no jogo</span>: no painel do treinador, clique em <b>Bônus ${rotulo}</b> → <b>Vincular</b>.`}</div>
+        ${Object.keys(x.bonus || {}).length ? `<div class="dica">Bônus ativos: ${Object.entries(x.bonus).map(([b, min]) => `${{ xp: 'XP', captura: 'Captura', shiny: 'Shiny' }[b] || b} ${min} min`).join(' · ')}</div>` : ''}`;
+    const lista = (x?.noAr || []).map((o) => {
+      const naOutra = o.canal.toLowerCase() === outraKick;
+      return `<button data-definir="${k}" data-canal="${esc(o.canal)}" class="${o.canal.toLowerCase() === escolhido.toLowerCase() ? 'on' : ''}" ${naOutra ? 'disabled title="Já está na outra vaga da Kick"' : ''}>▶ ${esc(o.nome || o.canal)}</button>`;
+    }).join(' ');
+    return `<fieldset><legend>${rotulo}${escolhido ? ` · <b style="color:var(--ok)">${esc(escolhido)}</b>` : ''}</legend>${status}
+      <div class="dica" style="margin-top:6px">Streamers oficiais ao vivo agora:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${lista || '<span class="dica">ninguém no ar agora</span>'}</div>
+      <label>Canal <input type="text" id="lv-${k}" value="${esc(escolhido)}" placeholder="nome do canal (vazio = sem live)" maxlength="40" style="flex:1">
+        <button data-salvar="${k}">Usar</button>${escolhido ? `<button data-tirar="${k}">Tirar</button>` : ''}</label>
+      ${k === 'kick2' ? '' : `<button data-login="${site}">Entrar na ${rotulo} nesta conta…</button>`}</fieldset>`;
+  };
+  const html = `<div data-tela-live="${c.i}"></div><h2>Lives — ${esc(c.nome)}</h2>
+    <div class="dica">Escolha 1 live da Twitch e 1 da Kick para esta conta (a principal tem uma 2ª da Kick). Elas aparecem no botão <b>📺 Lives</b> da barra, numa grade com as lives de todas as contas, para assistir. Cada quadro usa o login desta conta, então os pontos caem aqui. Elas continuam rodando em segundo plano fora da aba de lives. Esta tela fica aberta: escolha tudo e feche quando terminar.</div>
+    <fieldset><legend>Automático (vale para todas as contas)</legend>
+      <label><input type="checkbox" id="lv-auto" ${E.autoLives !== false ? 'checked' : ''}> Escolher e trocar as lives sozinho</label>
+      <div class="dica">Preenche as vagas vazias, troca quando o streamer oficial sai do ar (depois de 1 min) e sobe para um preferido quando ele entra no ar.</div>
+      <label>Preferidos, na ordem <input type="text" id="lv-pref" value="${esc((E.livesPreferidos || []).join(', '))}" maxlength="200" style="flex:1"><button id="lv-pref-ok">Salvar</button></label>
+      <div class="dica">Se nenhum estiver no ar, vai em qualquer streamer oficial ao vivo.</div>
+      <label>Resgatar sozinho <select id="lv-resg">${[['xp', '+15% XP (1 h)'], ['captura', '+15% Capture Boost (1 h)'], ['shiny', '+15% Secret Lure (1 h)'], ['nao', 'não resgatar']].map(([v, t]) => `<option value="${v}" ${(E.livesResgate || 'xp') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label><input type="checkbox" id="lv-semvideo" ${E.livesSemVideo !== false ? 'checked' : ''}> Twitch só com áudio (sem vídeo: menos memória e CPU)</label>
+      <div class="dica">Se os pontos pararem de subir só com áudio, a live volta sozinha para 160p. A Kick não tem modo só áudio: fica em 160p.</div>
+      <div class="dica">O baú de +50 da Twitch é coletado sozinho. As lives rodam em segundo plano mesmo fora da aba 📺 Lives.</div>
+    </fieldset>
+    ${vaga('twitch', 'Twitch', 'twitch')}
+    ${vaga('kick', 'Kick', 'kick')}
+    ${c.i === (E.principal ?? 0) ? vaga('kick2', 'Kick 2', 'kick') : '<div class="dica" style="margin-top:8px">A Kick 2 fica só na conta principal (menos páginas abertas, menos RAM).</div>'}
+    <div class="rodape"><button id="lv-sair">Fechar</button></div>`;
+  const montar = (m) => {
+    const caixa = m.querySelector('.caixa');
+    const definir = (plataforma, canal) => { redesenharLive = c.i; post({ cmd: 'live', i: c.i, acao: 'definir', plataforma, canal }); };
+    caixa.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-definir]');
+      if (d) return definir(d.dataset.definir, d.dataset.canal);
+      const sv = e.target.closest('[data-salvar]');
+      if (sv) return definir(sv.dataset.salvar, $(`#lv-${sv.dataset.salvar}`, m).value.trim());
+      const t = e.target.closest('[data-tirar]');
+      if (t) return definir(t.dataset.tirar, '');
+      const l = e.target.closest('[data-login]');
+      if (l) { post({ cmd: 'live', i: c.i, acao: 'login', plataforma: l.dataset.login }); fecharModal(); }
+    });
+    for (const k of ['twitch', 'kick', 'kick2']) $(`#lv-${k}`, m).onkeydown = (e) => { if (e.key === 'Enter') m.querySelector(`[data-salvar="${k}"]`).click(); };
+    $('#lv-auto', m).onchange = (e) => post({ cmd: 'autoLives', on: e.target.checked });
+    $('#lv-semvideo', m).onchange = (e) => post({ cmd: 'livesSemVideo', on: e.target.checked });
+    $('#lv-pref-ok', m).onclick = () => { redesenharLive = c.i; post({ cmd: 'livesPreferidos', canal: $('#lv-pref', m).value }); };
+    $('#lv-pref', m).onkeydown = (e) => { if (e.key === 'Enter') $('#lv-pref-ok', m).click(); };
+    $('#lv-resg', m).onchange = (e) => post({ cmd: 'livesResgate', canal: e.target.value });
+    $('#lv-sair', m).onclick = fecharModal;
+  };
+  if (redesenho) { const m = $('#modal'); const rol = m.querySelector('.caixa')?.scrollTop ?? 0; m.innerHTML = `<div class="caixa">${html}</div>`; montar(m); m.querySelector(".caixa").scrollTop = rol; vigiarCaixa(); }
+  else abrirModal(html, montar);
+}
+
+function telaRecompra(c) {
+  const r = c.rel?.recompra || {};
+  const cfg = Object.assign({
+    on: false, goldFloor: 0, potionFirst: false,
+    balls: { on: false, id: r.bolas?.[0]?.id ?? 1, below: 500, keep: 2000 },
+    potions: { on: false, id: 0, below: 50, keep: 200 },
+    revives: { on: false, id: 0, below: 10, keep: 50 },
+  }, c.recompraCfg || {});
+  const temItens = !!(r.bolas || r.pocoes);
+  const opcoesBolas = (r.bolas || []).map((b) => `<option value="${b.id}" ${b.id === cfg.balls.id ? 'selected' : ''}>${esc(b.nome)} — ${num(b.preco)} ouro (tem ${num(b.tem)})</option>`).join('')
+    || `<option value="${cfg.balls.id}">bola #${cfg.balls.id}</option>`;
+  const opcoesPocoes = `<option value="0" ${!cfg.potions.id ? 'selected' : ''}>Automática (melhor custo-benefício)</option>`
+    + (r.pocoes || []).map((p) => `<option value="${p.id}" ${p.id === cfg.potions.id ? 'selected' : ''}>${esc(p.nome)} — ${num(p.preco)} ouro, cura ${num(p.cura)}${p.custo ? `, ${p.custo.toFixed(2).replace('.', ',')} ouro/HP` : ''} (tem ${num(p.tem)})</option>`).join('');
+  const linhaRegra = (k, titulo, extra = '') => `<fieldset><legend><label style="margin:0"><input type="checkbox" id="${k}-on" ${cfg[k].on ? 'checked' : ''}> ${titulo}</label></legend>
+      ${extra}
+      <label>Quando ficar abaixo de <input type="number" id="${k}-below" min="0" value="${cfg[k].below}"> compra até ter <input type="number" id="${k}-keep" min="0" value="${cfg[k].keep}"></label></fieldset>`;
+  abrirModal(`<h2>Recompra — ${esc(c.nome)}</h2>
+    ${temItens ? '' : '<div class="dica">Abra e conecte esta conta para ver os itens e preços da loja. Dá para configurar mesmo assim.</div>'}
+    <label><input type="checkbox" id="rc-on" ${cfg.on ? 'checked' : ''}> <b>Recompra ligada</b></label>
+    <label>Nunca deixar o ouro abaixo de <input type="number" id="rc-piso" min="0" value="${cfg.goldFloor}"></label>
+    ${linhaRegra('balls', 'Pokébolas', `<label>Qual <select id="balls-id">${opcoesBolas}</select></label>`)}
+    ${linhaRegra('potions', 'Poções', `<label>Qual <select id="potions-id" style="max-width:420px">${opcoesPocoes}</select></label>
+      <label><input type="checkbox" id="rc-fila" ${cfg.potionFirst ? 'checked' : ''}> Pôr essa poção em 1º na fila do "Usar Poções"</label>`)}
+    ${linhaRegra('revives', 'Revives (compra o mais barato)')}
+    <div class="dica">Compra no Market do NPC, uma compra a cada 4 s, primeiro poções, depois revives, depois pokébolas.</div>
+    ${r.registro?.length ? `<div class="dica">Registro</div><div class="registro">${esc(r.registro.slice().reverse().join('\n'))}</div>` : ''}
+    <div class="rodape"><button id="rc-canc">Cancelar</button><button class="on" id="rc-ok">Salvar</button></div>`, (m) => {
+    $('#rc-canc', m).onclick = fecharModal;
+    $('#rc-ok', m).onclick = () => {
+      const v = (id) => Number($(`#${id}`, m).value) || 0;
+      const ck = (id) => $(`#${id}`, m).checked;
+      const novo = {
+        on: ck('rc-on'), goldFloor: v('rc-piso'), potionFirst: ck('rc-fila'),
+        balls: { on: ck('balls-on'), id: v('balls-id'), below: v('balls-below'), keep: v('balls-keep') },
+        potions: { on: ck('potions-on'), id: v('potions-id'), below: v('potions-below'), keep: v('potions-keep') },
+        revives: { on: ck('revives-on'), id: 0, below: v('revives-below'), keep: v('revives-keep') },
+      };
+      post({ cmd: 'recompra', i: c.i, cfg: novo });
+      fecharModal();
+    };
+  });
+}
+
+setInterval(pintar, 15000);
+post({ cmd: 'pronta' });
+</script>
+</body>
+</html>

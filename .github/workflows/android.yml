@@ -1,0 +1,62 @@
+# Compila o app Android (pasta android/). O APK sai SEM assinatura: ele é assinado fora daqui, com a chave
+# do dono, que nunca entra no repositório. Junto vai o apksigner da mesma versão das build-tools.
+name: android
+
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      # Baixa direto com o git (só o commit do push, sem histórico).
+      - name: Baixar o código
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          git log --oneline -1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Alinhar e juntar o apksigner
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          mkdir saida
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk saida/PokeIdleMultiCelular-sem-assinatura.apk
+          cp "$BT/lib/apksigner.jar" saida/
+          ls -la saida
+
+      # cópia em texto no log (o artefato às vezes não dá para baixar de onde o APK é assinado)
+      - name: APK em texto no log
+        run: |
+          for f in saida/PokeIdleMultiCelular-sem-assinatura.apk saida/apksigner.jar; do
+            echo "=====INICIO $(basename "$f") $(sha256sum "$f" | cut -c1-64)"
+            base64 -w 120 "$f"
+            echo "=====FIM"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-sem-assinatura
+          path: saida/
+          retention-days: 7

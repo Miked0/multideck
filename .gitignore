@@ -1,0 +1,51 @@
+# ── Executáveis e pacotes gerados ──
+*.exe
+*.zip
+*.test
+/dist/
+/build/
+# a DLL de distribuição fica ao lado do .exe; a cópia versionada está em third_party/
+/WebView2Loader.dll
+
+# ── Segredos ── nunca suba arquivos de chave
+.env
+.env.*
+env.txt
+
+# ── Dados locais do programa ──
+*.log
+config.json
+contas.txt
+_to_delete/
+
+# ── Python (testes) ──
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ── Editores e sistema ──
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# ── App Android: build e chave de assinatura (a chave NUNCA entra no repositório) ──
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+
+# ── C# ──
+app/bin/
+app/obj/
+testes-cs/bin/
+testes-cs/obj/
+*.user
+.vs/

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="estilo.css"><title>Parear</title></head>
+<body><main>
+  <h1>📱 SID Multideck</h1>
+  <p>Conecte este celular ao SID Multideck do seu PC.</p>
+  <div class="card">
+    <label for="end">Endereço do PC</label>
+    <input id="end" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="100.70.1.2:8787">
+    <label for="pin">Código de 6 dígitos</label>
+    <input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+    <button id="ok">Parear</button>
+    <div id="msg"></div>
+  </div>
+  <div class="card">
+    <ol>
+      <li>Instale o <b>Tailscale</b> no PC e no celular e entre com a <b>mesma conta</b> nos dois (funciona em dados móveis e em qualquer Wi-Fi).</li>
+      <li>No SID Multideck: <b>⚙ → 📱 Celular</b> e ligue o controle pelo celular.</li>
+      <li>Copie aqui o endereço e o código que aparecem lá.</li>
+    </ol>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+try { const e = window.PimApp?.endereco?.(); if (e) $('#end').value = e.replace(/^https?:\/\//, ''); } catch {}
+$('#pin').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+$('#ok').onclick = () => {
+  const end = $('#end').value.trim(), pin = $('#pin').value.trim();
+  if (!end) return ($('#msg').textContent = 'Informe o endereço do PC.');
+  if (!/^\d{6}$/.test(pin)) return ($('#msg').textContent = 'O código tem 6 dígitos.');
+  if (!window.PimApp) return ($('#msg').textContent = 'Abra esta tela pelo app.');
+  $('#ok').disabled = true; $('#msg').style.color = '#a79cc4'; $('#msg').textContent = 'Conectando…';
+  PimApp.parear(end, pin);
+};
+window.pimParearFim = (ok, msg) => { $('#ok').disabled = false; $('#msg').style.color = ok ? '#2fbf6b' : '#ffb4c0'; $('#msg').textContent = msg; };
+</script>
+</body></html>

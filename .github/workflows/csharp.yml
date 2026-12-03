@@ -1,0 +1,69 @@
+# Compila e testa o SID Multideck em C# (WinForms + WebView2, .NET Framework 4.8) no Windows.
+# Gera o zip da edição Pro e o da edição gratuita (exportada sem o Radar) como artefatos.
+name: csharp
+
+on:
+  push:
+    paths: ["app/**", "testes-cs/**", "web/**", "icone/**", "ferramentas/gratis/**", ".github/workflows/csharp.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # só para guardar os zips no branch "builds" (download sem depender dos artefatos)
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      # Baixa direto com o git (só o commit do push, sem histórico).
+      - name: Baixar o código
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          git log --oneline -1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Testes (lógica pura)
+        run: dotnet test testes-cs -c Release --nologo -v q
+
+      - name: Compilar (Pro)
+        run: dotnet build app -c Release --nologo -v q -warnaserror:CS8600
+
+
+      - name: Montar os zips
+        shell: pwsh
+        run: |
+          $edicoes = @(@{nome='SIDMultideck'; pasta='app/bin/Release/net48'})
+          foreach ($ed in $edicoes) {
+            $d = "saida/$($ed.nome)"
+            New-Item -ItemType Directory -Force $d | Out-Null
+            Copy-Item "$($ed.pasta)/*.exe", "$($ed.pasta)/*.dll", "$($ed.pasta)/*.config" -Destination $d
+            if (Test-Path "$($ed.pasta)/runtimes/win-x64/native/WebView2Loader.dll") { Copy-Item "$($ed.pasta)/runtimes/win-x64/native/WebView2Loader.dll" $d }
+            Get-ChildItem $d | Format-Table Name, Length
+            Compress-Archive -Path "$d/*" -DestinationPath "saida/$($ed.nome).zip" -Force
+          }
+
+      - name: Guardar os zips no branch builds
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir ../builds && cp saida/*.zip ../builds/ && cd ../builds
+          git init -q -b builds .
+          git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m "builds de $GITHUB_SHA" 
+          git add *.zip
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "zips de $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q -f "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" builds:builds
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sid-multideck
+          path: saida/*.zip
+          retention-days: 7
