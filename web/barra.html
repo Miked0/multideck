@@ -137,7 +137,7 @@
     <button id="bt-hunt" title="Hunts: as melhores para XP, ouro e shiny em cada conta, com troca automática">🗺 <span class="longo">Hunts</span></button>
     <button data-g="ultra" title="Liga o Modo ULTRA Economia do jogo em todas as contas">ULTRA</button>
     <button data-g="reduzir" title="Desliga as animações contínuas do jogo"><span class="longo">Menos </span>anim.</button>
-    <button id="bt-pro" title="Mercado: etiquetas em cada anúncio; o Radar completo é da edição Pro" style="display:none">🛒 <span class="longo">Mercado</span></button>
+    <button id="bt-mercado" title="Mercado: etiqueta com o veredito do preço em cada anúncio" style="display:none">🛒 <span class="longo">Mercado</span></button>
     <button id="bt-config" title="Ordem das contas e outras opções">⚙</button>
   </div>
 </div>
@@ -213,7 +213,7 @@ function pintar() {
   const zv = $('#zoom-v'); const zt = `${E.zoom || 100}%`; if (zv.textContent !== zt) zv.textContent = zt;
   const bl = $('#bt-lives');
   trocarHtml(bl, E.lives ? '← <span class="longo">Contas</span>' : `📺 <span class="longo">Lives</span>${E.quadrosLives ? ` ${E.quadrosLives}` : ''}`);
-  const bp = $('#bt-pro'); const vp = E.gratis ? '' : 'none'; if (bp.style.display !== vp) bp.style.display = vp;
+  const bp = $('#bt-mercado'); const vp = E.gratis ? '' : 'none'; if (bp.style.display !== vp) bp.style.display = vp;
   classe($('#bt-hunt'), 'on', (E.hunts || []).some((h) => h.auto && h.objetivo));
 
   const host = $('#contas');
@@ -350,35 +350,15 @@ function telaConfig() {
   });
 }
 
-// ─────────── 🛒 Mercado na edição gratuita: o que o Pro tem e como conseguir ───────────
-function telaPro() {
+// ─────────── 🛒 Mercado (etiquetas de preço) ───────────
+function telaMercado() {
   abrirModal(`<h2>🛒 Mercado</h2>
-    <div class="dica" style="font-size:13px;color:var(--texto)">Nesta edição, cada anúncio de pokémon do Mercado da Comunidade ganha uma <b>etiqueta com o veredito do preço</b>, comparando com as vendas parecidas da Tabela de preços do jogo:</div>
+    <div class="dica" style="font-size:13px;color:var(--texto)">Cada anúncio de pokémon do Mercado da Comunidade ganha uma <b>etiqueta com o veredito do preço</b>, comparando com as vendas parecidas da Tabela de preços do jogo (últimos 30 dias):</div>
     <div style="margin:8px 0"><span class="v excepcional">EXCEPCIONAL</span> <span class="v otimo">ÓTIMO</span> <span class="v bom">BOM</span> <span class="v justo">JUSTO</span> <span class="v caro">CARO</span></div>
-    <fieldset><legend>No SID Multideck Pro, o Radar de Mercado completo</legend>
-      <ul style="margin:4px 0 4px 18px;padding:0;line-height:1.6">
-        <li>Quanto o pokémon vale, a faixa de preço e quantas vendas confirmam, na etiqueta e na ficha</li>
-        <li>Três preços prontos na hora de anunciar (vender rápido, mercado, esperar), com o que você recebe</li>
-        <li>Vigia os anúncios novos e avisa no canto da tela, por cima de tudo</li>
-        <li>Painel com as melhores ofertas do momento</li>
-        <li>Alertas sob medida (espécie, nota, preço, shiny, potência) e alerta de preço de itens</li>
-        <li>Compra automática por regra, com limites por dia e botão de travar</li>
-        <li>Botões do Radar também no app do celular</li>
-      </ul>
-    </fieldset>
-    <fieldset><legend>Quero o Pro</legend>
-      <div>Fale comigo no Discord: <b style="user-select:all">.mikedev</b> <button id="pro-copiar">📋 Copiar</button> <span id="pro-copiado" class="dica"></span></div>
-    </fieldset>
-    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => {
-    $('#m-fechar', m).onclick = fecharModal;
-    $('#pro-copiar', m).onclick = () => {
-      let ok = false;
-      try { navigator.clipboard.writeText('.mikedev'); ok = true; } catch { }
-      $('#pro-copiado', m).textContent = ok ? 'copiado!' : 'não deu para copiar';
-    };
-  });
+    <div class="dica">Passe o mouse na etiqueta para ver quantas vendas parecidas entraram na conta. Com poucas vendas, a etiqueta avisa.</div>
+    <div class="rodape"><button id="m-fechar">Fechar</button></div>`, (m) => { $('#m-fechar', m).onclick = fecharModal; });
 }
-$('#bt-pro').onclick = () => telaPro();
+$('#bt-mercado').onclick = () => telaMercado();
 
 // ─────────── 🗺 Hunts ───────────
 // Ranking das hunts liberadas de cada conta (estimativa do Hunt Analyser do jogo + o que a conta mediu).
@@ -415,7 +395,7 @@ function telaHunts() {
     pintarHunts();
   }, true);
 }
-// Colunas de cada lista quando o motor do Pro manda os números (na ordem pedida para cada objetivo).
+// Colunas de cada lista quando o motor do /hunt manda os números (na ordem pedida para cada objetivo).
 const fmtPct = (v, casas = 2) => (v == null ? '—' : v.toFixed(v >= 10 ? 0 : casas).replace('.', ',') + '%');
 const fmtHoras = (h) => (h == null ? '—' : h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${h.toFixed(h < 10 ? 1 : 0).replace('.', ',')} h` : h < 24 * 60 ? `${Math.round(h / 24)} dias` : `${(h / 24 / 30).toFixed(1).replace('.', ',')} meses`);
 function chipRiscoPct(x) {
@@ -432,7 +412,6 @@ const COLS = {
     ['Abates/h', (x) => fmtN(x.abatesH)], ['Matar', (x) => fmtSeg(x.segMatar)], ['Risco', chipRiscoPct]],
 };
 const VER = { xp: 'XP', ouro: 'Ouro', shiny: 'Shiny', x4: '×4' };
-const DICA_PRO = '<div class="dica">No <b>SID Multideck Pro</b> o /hunt lê o seu pokémon ativo e mostra o tempo para matar, o % de risco, as hunts ×4, a chance de capturar shiny e quanto falta para +100, +500 e +1.000 níveis.</div>';
 function pintarMarcos(h) {
   if (!h.marcos?.length) return '';
   const caixa = (m) => {
@@ -465,7 +444,7 @@ function pintarHunts() {
     tabela = `<table class="tabela"><tr><th>#</th><th>Hunt</th><th>XP/h</th><th>Ouro/h</th><th>Abates/h</th><th>Abate</th><th>Risco</th><th>✨</th><th></th></tr>${(h.top?.[ver] || []).map((x, k) => `<tr class="${x.slug === h.atual ? 'atual' : ''}">
       <td>${k + 1}</td><td>${sub(x)}</td><td>${fmtN(x.xpH)}</td><td>${fmtN(x.ouroH)}</td><td>${fmtN(x.abatesH)}</td><td>${fmtSeg(x.segAbate)}</td>
       <td>${chipRisco(x)}</td><td>${x.shinies || ''}</td><td>${irBt(x)}</td></tr>`).join('')}</table>
-      <div class="dica">Estimado = Hunt Analyser do jogo, com o pokémon ativo e os boosts da conta. Medido = o que esta conta fez de verdade lá (3+ min). Abate = tempo médio de um abate ao próximo. Risco = mortes por hora medidas (10+ min) ou estimadas; passe o mouse para ver a origem.</div>${DICA_PRO}`;
+      <div class="dica">Estimado = Hunt Analyser do jogo, com o pokémon ativo e os boosts da conta. Medido = o que esta conta fez de verdade lá (3+ min). Abate = tempo médio de um abate ao próximo. Risco = mortes por hora medidas (10+ min) ou estimadas; passe o mouse para ver a origem.</div>`;
   }
   el.innerHTML = `<div class="abas">${abas}</div>
     <div class="dica">Agora: <b>${esc(nomeAtual)}</b>${h.ativo ? ` · ativo: <b>${esc(h.ativo)}</b>${h.ativoNivel ? ` nv ${fmtN(h.ativoNivel)}` : ''}` : ''}${h.nivel ? ` · treinador nv ${fmtN(h.nivel)}` : ''}</div>

@@ -13,10 +13,8 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" Condition="Exists('..\app\Pago')" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\app\Produto.cs;..\app\Grade.cs;..\app\Regras\*.cs;..\app\Remoto\Servidor.cs" />
-    <Compile Include="..\app\Pago\Licenca.cs;..\app\Pago\RadarRegras.cs" Condition="Exists('..\app\Pago')" />
   </ItemGroup>
 </Project>

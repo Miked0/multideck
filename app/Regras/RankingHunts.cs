@@ -27,7 +27,7 @@ namespace MultiDeck.Regras
         /// <summary>De onde saiu o risco: "medido", "estimado" (Analyser do jogo) ou "tipos" (matchup).</summary>
         [JsonPropertyName("riscoFonte")] public string RiscoFonte { get; set; }
 
-        // ── do motor do /hunt do Pro; null na edição gratuita ──
+        // ── do motor do /hunt; null quando ele não roda ──
         /// <summary>Tempo médio para o pokémon ativo derrubar um selvagem da hunt, em segundos.</summary>
         [JsonPropertyName("segMatar")] public double? SegMatar { get; set; }
         /// <summary>Chance (0–100) de o pokémon ativo morrer, pelo dano que leva enquanto derruba um selvagem.</summary>

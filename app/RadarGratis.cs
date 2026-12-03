@@ -4,8 +4,7 @@ using System.Text.Json.Nodes;
 namespace MultiDeck
 {
     /// <summary>
-    /// Edição gratuita: do Mercado, só as etiquetas com o veredito em cada anúncio (web/etiquetas.js). O resto
-    /// (valor, preços ao anunciar, avisos, painel, alertas e compra automática) é da edição Pro.
+    /// Mercado: as etiquetas com o veredito do preço em cada anúncio (web/etiquetas.js).
     /// </summary>
     internal static class Radar
     {
