@@ -1,6 +1,8 @@
-# Compila o PokeIdle Multi no Windows e publica o zip na página de Releases.
-# Dispara ao enviar uma tag v* (ex.: v1.4.0) ou pelo botão "Run workflow" em Actions: com "versao" preenchida
-# (ex.: v1.4.0) cria a tag e a Release; vazia, só compila e guarda o zip como artefato.
+# Compila o SID Multideck em C# (WinForms + WebView2, .NET Framework 4.8) no Windows e publica o zip na
+# página de Releases.
+# Dispara ao enviar uma tag v* (ex.: v2.1.0) ou pelo botão "Run workflow" em Actions: com "versao" preenchida
+# (ex.: v2.1.0) cria a tag e a Release; vazia, só compila e guarda o zip como artefato.
+# As notas da Release vêm de docs/versoes/<versao>.md (se existir), seguidas das instruções de uso.
 name: release
 
 on:
@@ -9,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       versao:
-        description: "Versão a publicar (ex.: v1.4.0). Vazio = só compilar."
+        description: "Versão a publicar (ex.: v2.1.0). Vazio = só compilar."
         required: false
         default: ""
 
@@ -32,21 +34,15 @@ jobs:
           git checkout --detach FETCH_HEAD
           git log --oneline -1
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-dotnet@v4
         with:
-          go-version: "1.24.x" # a mesma usada nos testes locais
-          cache: false
+          dotnet-version: "8.0.x"
 
-      - name: Testes (regras puras)
-        run: go test ./grade/ ./regras/ ./remoto/
+      - name: Testes (lógica pura)
+        run: dotnet test testes-cs -c Release --nologo -v q
 
       - name: Compilar
-        env:
-          GOOS: windows
-          GOARCH: amd64
-        run: |
-          go vet .
-          go build -trimpath -ldflags "-H windowsgui" -o PokeIdleMulti.exe .
+        run: dotnet build app -c Release --nologo -v q -warnaserror:CS8600
 
       - name: Montar o zip
         shell: pwsh
@@ -56,14 +52,17 @@ jobs:
           $pedida = "$env:VERSAO_PEDIDA".Trim()
           $versao = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ($pedida -match '^v\d+\.\d+\.\d+$') { $pedida } else { "dev-$($env:GITHUB_SHA.Substring(0,7))" }
           "PUBLICAR=$(($env:GITHUB_REF_TYPE -eq 'tag') -or ($pedida -match '^v\d+\.\d+\.\d+$'))" >> $env:GITHUB_ENV
-          $nome = "PokeIdleMulti-$versao-windows"
+          $pasta = 'app/bin/Release/net48'
+          $nome = "SIDMultideck-$versao-windows"
           New-Item -ItemType Directory -Path $nome | Out-Null
-          Copy-Item PokeIdleMulti.exe, third_party/go-webview2/webviewloader/sdk/x64/WebView2Loader.dll, docs/LEIA-ME.txt, LICENSE, THIRD_PARTY_NOTICES.md -Destination $nome
-          Copy-Item third_party/licencas/PokeIdleDeck-MIT.txt -Destination "$nome/LICENCA-PokeIdleDeck.txt"
+          Copy-Item "$pasta/*.exe", "$pasta/*.dll", "$pasta/*.config" -Destination $nome
+          if (Test-Path "$pasta/runtimes/win-x64/native/WebView2Loader.dll") { Copy-Item "$pasta/runtimes/win-x64/native/WebView2Loader.dll" $nome }
+          Copy-Item docs/LEIA-ME.txt, LICENSE, THIRD_PARTY_NOTICES.md -Destination $nome
+          Get-ChildItem $nome | Format-Table Name, Length
           Compress-Archive -Path "$nome/*" -DestinationPath "$nome.zip"
-          $exe = (Get-FileHash PokeIdleMulti.exe -Algorithm SHA256).Hash.ToLower()
+          $exe = (Get-FileHash "$nome/SIDMultideck.exe" -Algorithm SHA256).Hash.ToLower()
           $zip = (Get-FileHash "$nome.zip" -Algorithm SHA256).Hash.ToLower()
-          "$exe  PokeIdleMulti.exe`n$zip  $nome.zip" | Set-Content -Encoding ascii SHA256SUMS.txt
+          "$exe  SIDMultideck.exe`n$zip  $nome.zip" | Set-Content -Encoding ascii SHA256SUMS.txt
           Get-Content SHA256SUMS.txt
           "NOME=$nome" >> $env:GITHUB_ENV
           "VERSAO=$versao" >> $env:GITHUB_ENV
@@ -81,15 +80,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notas = @"
-          ## Como usar
-          1. Baixe **$($env:NOME).zip** abaixo e extraia numa pasta.
-          2. Mantenha ``PokeIdleMulti.exe`` e ``WebView2Loader.dll`` juntos e abra o ``PokeIdleMulti.exe``.
+          $arquivo = "docs/versoes/$($env:VERSAO).md"
+          $novidades = if (Test-Path $arquivo) { (Get-Content -Raw -Encoding utf8 $arquivo).Trim() + "`n`n" } else { "" }
+          $uso = @"
+          ## Baixar
+          1. Baixe **$($env:NOME).zip** abaixo e extraia tudo numa pasta.
+          2. Mantenha o ``.exe`` e as DLLs juntos e abra o ``SIDMultideck.exe``.
           3. Se o Windows avisar "O Windows protegeu o computador": **Mais informações → Executar assim mesmo** (o programa não tem assinatura paga).
 
-          Requer Windows 10/11 64 bits com o Microsoft Edge WebView2 Runtime (já vem instalado).
+          Requer Windows 10/11 com .NET Framework 4.8 e o Microsoft Edge WebView2 Runtime (os dois já vêm no Windows).
           Manual completo: ``LEIA-ME.txt`` dentro do zip.
 
           Compilado pelo GitHub Actions a partir do commit $($env:GITHUB_SHA). SHA-256 em ``SHA256SUMS.txt``.
           "@
-          gh release create $env:VERSAO "$($env:NOME).zip" SHA256SUMS.txt --target $env:GITHUB_SHA --title "PokeIdle MultiDeck $($env:VERSAO)" --notes $notas
+          Set-Content -Encoding utf8 notas.md ($novidades + $uso)
+          gh release create $env:VERSAO "$($env:NOME).zip" SHA256SUMS.txt --target $env:GITHUB_SHA --title "SID Multideck $($env:VERSAO)" --notes-file notas.md
